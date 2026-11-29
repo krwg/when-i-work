@@ -1,10 +1,11 @@
 {
   "meta": {
-    "version": 2,
+    "version": 3,
     "demo": false
   },
   "profile": {
     "name": "アイダ ミール",
+    "github": "krwg",
     "headline": {
       "ru": "Когда работаю",
       "en": "When I work"
@@ -21,7 +22,7 @@
     "end": "09:00",
     "from": "2026-11-01",
     "until": "2027-12-01",
-    "note": "anchorDate is a work-START day. Overnight shift spills into the next calendar day until end."
+    "note": "Calendar day = shift START. Overnight continues until end next morning."
   },
   "settings": {
     "weekStartsOn": 1

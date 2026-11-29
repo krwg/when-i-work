@@ -7,30 +7,26 @@ Public shift calendar for **アイダ ミール**.
 
 **Live:** https://krwg.github.io/when-i-work/
 
-Share the link when people ask whether you are on shift.
+Avatar is loaded automatically from GitHub (`profile.github` → `https://github.com/<login>.png`).
 
-## What you see
+## Features
 
-- **Working / Off duty** with a countdown to shift end or next start (down to milliseconds)
+- **Working / Off duty** with millisecond countdown
 - Month / week / day views
-- English & Russian (auto from browser language)
-- Light / dark / system theme
-- Timezone label: `GMT+3 (Europe/Moscow)`
+- EN / RU (auto language) · light / dark / system theme
+- Overnight 2/2 logic (calendar day = shift **start**; morning can still be on shift)
+- Keyboard: `T` today · `←` `→` navigate · `1` `2` `3` views
+- React + TypeScript + Vite · GitHub Pages via Actions
 
-## Schedule rules
+## Schedule
 
-Stable **2/2** nights: **21:00 → 09:00** (overnight).
+Stable **2/2**, **21:00 → 09:00** (GMT+3 / Europe/Moscow).
 
-| Concept | Meaning |
-|--------|---------|
-| Calendar work day | Day the shift **starts** (21:00) |
-| Morning after | Same shift continues until **09:00** (even if the calendar day looks like a day off) |
-| Anchor | `2026-12-01` is a start day; the cycle is projected **backward and forward** |
-
-Config: [`data/schedule.json`](./data/schedule.json)
+Config: [`src/data/schedule.json`](./src/data/schedule.json) (mirror in `data/` for convenience).
 
 ```json
 {
+  "profile": { "github": "krwg", "name": "アイダ ミール" },
   "pattern": {
     "anchorDate": "2026-12-01",
     "workDays": 2,
@@ -43,31 +39,27 @@ Config: [`data/schedule.json`](./data/schedule.json)
 }
 ```
 
-No tentative shifts — only work or off.
+## Develop
 
-## Stack
-
-Static HTML / CSS / JS. No build step. Hosted on GitHub Pages from `main` `/`.
-
-## Local preview
-
-```powershell
-cd F:\kogda
-npx --yes serve .
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
 ```
 
-Or any static file server at the repo root (needed because the app `fetch`es JSON).
+`vite.config.ts` sets `base: '/when-i-work/'` for project Pages.
 
-## Edit & deploy
+## Deploy
 
-1. Change `data/schedule.json` (name, range, pattern).
-2. Push to `main`.
-3. Pages rebuilds automatically: https://krwg.github.io/when-i-work/
+Push to `main` → workflow **Deploy GitHub Pages** builds `dist` and publishes.
+
+Repo Settings → Pages → Source: **GitHub Actions**.
 
 ## Privacy
 
-This is a **public** availability page. Do not put phone numbers, addresses, employer-internal IDs, or secrets in `schedule.json`.
+Public page only. No phones, addresses, or employer secrets in JSON.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT — [LICENSE](./LICENSE).

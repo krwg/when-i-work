@@ -1,80 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="description" content="Public work schedule — 2/2 nights" />
+    <meta name="description" content="When I work — public 2/2 night-shift calendar for アイダ ミール" />
+    <meta property="og:title" content="When I work · アイダ ミール" />
+    <meta property="og:description" content="Am I on shift? Live countdown, month / week / day. GMT+3." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://krwg.github.io/when-i-work/" />
+    <meta property="og:image" content="https://github.com/krwg.png?size=512" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="https://github.com/krwg.png?size=64" />
+    <link rel="apple-touch-icon" href="https://github.com/krwg.png?size=180" />
     <title>When I work</title>
-    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="app">
-      <aside class="sidebar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <div>
-            <p class="brand-kicker" data-i18n="headline">When I work</p>
-            <h1 class="brand-name" id="profileName">アイダ ミール</h1>
-          </div>
-        </div>
-
-        <section class="status-card" id="statusCard" data-state="off">
-          <p class="status-label" data-i18n="now">Now</p>
-          <p class="status-title" id="statusTitle">—</p>
-          <p class="status-timer" id="statusTimer">00:00:00.000</p>
-          <p class="status-sub" id="statusSub"></p>
-        </section>
-
-        <section class="side-block">
-          <h2 class="side-title" data-i18n="upcoming">Upcoming</h2>
-          <ul class="upcoming-list" id="upcomingList"></ul>
-        </section>
-
-        <section class="side-block">
-          <h2 class="side-title" data-i18n="legend">Legend</h2>
-          <ul class="cal-list">
-            <li><span class="dot work"></span><span data-i18n="work">Work</span></li>
-            <li><span class="dot off"></span><span data-i18n="off">Off</span></li>
-          </ul>
-        </section>
-
-        <div class="side-controls">
-          <button type="button" class="chip" id="btnLang" aria-label="Language">EN</button>
-          <button type="button" class="chip" id="btnTheme" aria-label="Theme">Theme</button>
-        </div>
-
-        <p class="tz-note" id="tzNote">GMT+3 (Europe/Moscow)</p>
-      </aside>
-
-      <main class="main">
-        <header class="toolbar">
-          <h2 class="month-title" id="viewTitle">—</h2>
-          <div class="toolbar-right">
-            <div class="seg" role="tablist" aria-label="View">
-              <button type="button" class="seg-btn is-active" data-view="month" data-i18n="month">Month</button>
-              <button type="button" class="seg-btn" data-view="week" data-i18n="week">Week</button>
-              <button type="button" class="seg-btn" data-view="day" data-i18n="day">Day</button>
-            </div>
-            <button type="button" class="btn ghost" id="btnToday" data-i18n="today">Today</button>
-            <div class="nav-group">
-              <button type="button" class="btn icon" id="btnPrev" aria-label="Previous">
-                <svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M10 1L2 9l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <button type="button" class="btn icon" id="btnNext" aria-label="Next">
-                <svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M1 1l8 8-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <div class="weekday-row" id="weekdayRow"></div>
-        <div class="view-root" id="viewRoot"></div>
-      </main>
-    </div>
-
-    <script type="module" src="./app.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

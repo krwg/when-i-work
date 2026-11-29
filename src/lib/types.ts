@@ -1,0 +1,43 @@
+export type Lang = 'en' | 'ru'
+export type ThemeMode = 'auto' | 'light' | 'dark'
+export type ViewMode = 'month' | 'week' | 'day'
+
+export type ScheduleFile = {
+  meta: { version: number; demo: boolean }
+  profile: {
+    name: string
+    github: string
+    headline: { ru: string; en: string } | string
+    timezone: string
+    timezoneLabel: string
+  }
+  pattern: {
+    type: string
+    anchorDate: string
+    workDays: number
+    offDays: number
+    start: string
+    end: string
+    from: string
+    until: string
+    note?: string
+  }
+  settings: {
+    weekStartsOn: 0 | 1
+  }
+}
+
+export type Shift = {
+  date: string
+  start: string
+  end: string
+  startMs: number
+  endMs: number
+}
+
+export type StatusSnapshot = {
+  state: 'on' | 'off'
+  titleKey: 'working' | 'notWorking'
+  remainMs: number
+  sub: string
+}
