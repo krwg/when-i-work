@@ -100,28 +100,48 @@ export function computeStatus(
   }
 }
 
-export function shiftsToIcs(shifts: Shift[], opts: { name: string; tzid: string }) {
+export function shiftsToIcs(
+  shifts: Shift[],
+  opts: {
+    name: string
+    tzid: string
+    calName?: string
+    /** Hint for clients that support calendar refresh (Apple). Default 6h. */
+    refreshHours?: number
+    /** Fixed stamp for reproducible builds; defaults to now. */
+    stampMs?: number
+  },
+) {
+  const stamp = toIcsUtc(opts.stampMs ?? Date.now())
+  const refresh = Math.max(1, opts.refreshHours ?? 6)
+  const calName = escapeIcs(opts.calName ?? 'When I work')
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//when-i-work//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
+    `X-WR-CALNAME:${calName}`,
+    `X-WR-TIMEZONE:${opts.tzid}`,
+    `X-PUBLISHED-TTL:PT${refresh}H`,
+    `REFRESH-INTERVAL;VALUE=DURATION:PT${refresh}H`,
   ]
   for (const s of shifts) {
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${s.date}-${s.start}@when-i-work`,
-      `DTSTAMP:${toIcsUtc(Date.now())}`,
+      `UID:${s.date}@when-i-work`,
+      `DTSTAMP:${stamp}`,
+      `LAST-MODIFIED:${stamp}`,
       `DTSTART:${toIcsUtc(s.startMs)}`,
       `DTEND:${toIcsUtc(s.endMs)}`,
-      `SUMMARY:${escapeIcs(opts.name)} shift`,
-      `DESCRIPTION:${s.start} to ${s.end}`,
+      `SUMMARY:${escapeIcs(opts.name)} · ${s.start}–${s.end}`,
+      `DESCRIPTION:${escapeIcs(`${s.start} to ${s.end} (${opts.tzid})`)}`,
+      'TRANSP:OPAQUE',
       'END:VEVENT',
     )
   }
   lines.push('END:VCALENDAR')
-  return lines.join('\r\n')
+  return `${lines.join('\r\n')}\r\n`
 }
 
 function toIcsUtc(ms: number) {

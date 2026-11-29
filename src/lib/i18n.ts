@@ -49,6 +49,8 @@ export const I18N = {
     hours12: '12',
     hours24: '24',
     exportIcs: 'Скачать смены (.ics)',
+    copyIcs: 'Ссылка на подписку (.ics)',
+    copiedIcs: 'Ссылка .ics скопирована',
     backToday: 'Вернуться на сегодня',
   },
   en: {
@@ -99,6 +101,8 @@ export const I18N = {
     hours12: '12',
     hours24: '24',
     exportIcs: 'Download shifts (.ics)',
+    copyIcs: 'Copy subscription link (.ics)',
+    copiedIcs: 'ICS link copied',
     backToday: 'Back to today',
   },
 } as const

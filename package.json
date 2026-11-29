@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-status-snippet.mjs",
+    "prebuild": "node scripts/generate-status-snippet.mjs && node scripts/generate-shifts-ics.mjs",
     "build": "tsc -b && vite build && node scripts/inject-og.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "oxlint",
     "preview": "vite preview",
-    "status:snippet": "node scripts/generate-status-snippet.mjs"
+    "status:snippet": "node scripts/generate-status-snippet.mjs",
+    "ics": "node scripts/generate-shifts-ics.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

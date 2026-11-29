@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Live ICS subscription feed at `/shifts.ics` (CI/cron regenerate, Settings copy link; SW does not cache `.ics`)
 - Winter season (Auto Nov–Feb / Winter / Off): snowflakes on work days, ice palette, quiet snowfall
 
 ## [1.0.2] — 2026-11-29

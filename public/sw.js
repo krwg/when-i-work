@@ -27,6 +27,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
+  // Never intercept calendar subscription / status API — clients need origin freshness.
+  if (url.pathname.endsWith('.ics') || url.pathname.endsWith('/status.json')) {
+    return
+  }
   const isSchedule =
     url.pathname.endsWith('/schedule.json') ||
     url.pathname.includes('/assets/') && url.pathname.includes('schedule')

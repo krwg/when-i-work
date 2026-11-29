@@ -7,12 +7,14 @@ export function SettingsMenu({
   seasonMode,
   hourMode,
   copied,
+  copiedIcs,
   labels,
   onLang,
   onTheme,
   onSeason,
   onHours,
   onCopy,
+  onCopyIcs,
   onExportIcs,
 }: {
   lang: Lang
@@ -20,6 +22,7 @@ export function SettingsMenu({
   seasonMode: SeasonMode
   hourMode: HourMode
   copied: boolean
+  copiedIcs: boolean
   labels: {
     settings: string
     language: string
@@ -37,6 +40,8 @@ export function SettingsMenu({
     hours24: string
     copyLink: string
     copied: string
+    copyIcs: string
+    copiedIcs: string
     exportIcs: string
   }
   onLang: (lang: Lang) => void
@@ -44,6 +49,7 @@ export function SettingsMenu({
   onSeason: () => void
   onHours: () => void
   onCopy: () => void
+  onCopyIcs: () => void
   onExportIcs: () => void
 }) {
   const [open, setOpen] = useState(false)
@@ -143,6 +149,16 @@ export function SettingsMenu({
             }}
           >
             <span>{copied ? labels.copied : labels.copyLink}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="pressable"
+            onClick={() => {
+              onCopyIcs()
+            }}
+          >
+            <span>{copiedIcs ? labels.copiedIcs : labels.copyIcs}</span>
           </button>
           <button
             type="button"

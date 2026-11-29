@@ -33,7 +33,7 @@ Friends, family and colleagues open a link instead of asking.
 - **Themes** — light, dark, or follow the system; matching light/dark favicons
 - **Shareable links** — any state is a URL, e.g. `?lang=ru&date=2026-12-01`
 - **Embed** — `?embed=1` for a compact status card (Notion / README iframes)
-- **ICS export** — download upcoming shifts from Settings
+- **ICS subscription** — live feed at [`/shifts.ics`](https://krwg.github.io/when-i-work/shifts.ics) (Settings → copy link); one-shot download still available
 - **Timezone-explicit** — always labelled `GMT+3 (Europe/Moscow)`
 
 <p align="center">
@@ -62,6 +62,7 @@ The whole schedule is data, not code: [`src/data/schedule.json`](./src/data/sche
 | Visual | Playwright snapshots (status card + December grid) |
 | Offline | optional service worker caches `schedule.json` (skips when `prefers-reduced-data`) |
 | Social | Open Graph image + CI-generated [`public/status.json`](./public/status.json) snippet |
+| Calendar feed | [`public/shifts.ics`](./public/shifts.ics) regenerated on every Pages deploy / 6h cron (`REFRESH-INTERVAL` in-file; Pages owns HTTP cache) |
 
 Architecture notes worth knowing:
 

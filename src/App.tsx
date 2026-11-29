@@ -46,6 +46,7 @@ export default function App() {
   const [view, setView] = useState<ViewMode>('month')
   const [selected, setSelected] = useState(() => url0.date ?? todayInZone(cfg))
   const [copied, setCopied] = useState(false)
+  const [copiedIcs, setCopiedIcs] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [online, setOnline] = useState(() => navigator.onLine)
   const [tick, setTick] = useState(0)
@@ -159,8 +160,29 @@ export default function App() {
     }
   }
 
+  function shiftsIcsUrl() {
+    const base = import.meta.env.BASE_URL.endsWith('/')
+      ? import.meta.env.BASE_URL
+      : `${import.meta.env.BASE_URL}/`
+    return new URL(`${base}shifts.ics`, window.location.origin).href
+  }
+
+  async function copyIcsLink() {
+    try {
+      await navigator.clipboard.writeText(shiftsIcsUrl())
+      setCopiedIcs(true)
+      window.setTimeout(() => setCopiedIcs(false), 1600)
+    } catch {
+      /* ignore */
+    }
+  }
+
   function exportIcs() {
-    const ics = shiftsToIcs(shifts, { name: cfg.profile.name, tzid: cfg.profile.timezone })
+    const ics = shiftsToIcs(shifts, {
+      name: cfg.profile.name,
+      tzid: cfg.profile.timezone,
+      calName: 'When I work',
+    })
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -304,6 +326,7 @@ export default function App() {
                 seasonMode={seasonMode}
                 hourMode={hourMode}
                 copied={copied}
+                copiedIcs={copiedIcs}
                 labels={{
                   settings: t('settings'),
                   language: t('language'),
@@ -321,6 +344,8 @@ export default function App() {
                   hours24: t('hours24'),
                   copyLink: t('copyLink'),
                   copied: t('copied'),
+                  copyIcs: t('copyIcs'),
+                  copiedIcs: t('copiedIcs'),
                   exportIcs: t('exportIcs'),
                 }}
                 onLang={setLang}
@@ -328,6 +353,7 @@ export default function App() {
                 onSeason={cycleSeason}
                 onHours={cycleHours}
                 onCopy={copyLink}
+                onCopyIcs={copyIcsLink}
                 onExportIcs={exportIcs}
               />
               <p className="tz-note">

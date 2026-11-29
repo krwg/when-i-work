@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import scheduleJson from './data/schedule.json'
-import { activeShift, buildShifts, effectiveUntil, isWorkStartDate } from './lib/schedule'
+import { activeShift, buildShifts, effectiveUntil, isWorkStartDate, shiftsToIcs } from './lib/schedule'
 import { zonedDateTimeToUtc } from './lib/time'
 import type { ScheduleFile } from './lib/types'
 
@@ -56,6 +56,24 @@ describe('overnight active shift', () => {
     const shifts = buildShifts(cfg)
     const afterEnd = zonedDateTimeToUtc('2026-11-29', '10:00', cfg.profile.timezone)
     expect(activeShift(shifts, afterEnd)).toBeNull()
+  })
+})
+
+describe('shiftsToIcs', () => {
+  it('emits subscription hints and override times', () => {
+    const shifts = buildShifts(cfg).filter((s) => s.date.startsWith('2027-11') || s.date.startsWith('2027-12'))
+    const ics = shiftsToIcs(shifts, {
+      name: cfg.profile.name,
+      tzid: cfg.profile.timezone,
+      stampMs: Date.UTC(2026, 10, 29, 12, 0, 0),
+      refreshHours: 6,
+    })
+    expect(ics).toContain('REFRESH-INTERVAL;VALUE=DURATION:PT6H')
+    expect(ics).toContain('X-WR-CALNAME:When I work')
+    expect(ics).toContain('UID:2027-11-30@when-i-work')
+    expect(ics).toContain('19:30–07:30')
+    expect(ics).toContain('UID:2027-12-04@when-i-work')
+    expect(ics).toMatch(/SUMMARY:.*20:30–08:30/)
   })
 })
 
