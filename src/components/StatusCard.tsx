@@ -26,7 +26,7 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, labels }
     noShift: labels.noShift,
   })
   const title = status.titleKey === 'working' ? labels.working : labels.notWorking
-  const pct = status.progress == null ? 0 : Math.max(0.02, Math.min(1, status.progress))
+  const pct = status.progress == null ? 0 : Math.max(0.04, Math.min(1, status.progress))
 
   return (
     <section
@@ -35,7 +35,13 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, labels }
       aria-atomic="true"
     >
       {status.state === 'on' ? (
-        <div className="status-fill" style={{ ['--fill' as string]: String(pct) }} aria-hidden />
+        <div className="status-fill" style={{ ['--fill' as string]: String(pct) }} aria-hidden>
+          <span className="status-fill-wash" />
+          <span className="status-fill-orb o1" />
+          <span className="status-fill-orb o2" />
+          <span className="status-fill-orb o3" />
+          <span className="status-fill-sheen" />
+        </div>
       ) : null}
       <div className="status-content">
         <div className="status-top">
