@@ -1,3 +1,4 @@
+import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
 import { formatHm, formatHmRange, formatHourTick } from '../lib/hours'
 import { useNow } from '../hooks/useNow'
@@ -29,6 +30,7 @@ export function DayView({
   const work = starts.has(ymd)
   // Overnight tail from yesterday — also on the second night of a 2/2 pair
   const spill = starts.has(addDays(ymd, -1))
+  const nye = parseYmd(ymd).m === 1 && parseYmd(ymd).d === 1
   const blocks: { from: string; to: string; kind: 'spill' | 'work' }[] = []
   if (spill) blocks.push({ from: '00:00', to: cfg.pattern.end, kind: 'spill' })
   if (work) blocks.push({ from: cfg.pattern.start, to: '24:00', kind: 'work' })
@@ -51,9 +53,16 @@ export function DayView({
 
   return (
     <div className="day-panel">
-      <div className={`day-summary${work || spill ? ' is-work' : ''}`}>
+      <div className={`day-summary${work || spill ? ' is-work' : ''}${nye ? ' is-nye' : ''}`}>
         <span className="dow">{dowLabels(lang)[dowMon0(ymd)]}</span>
-        <span className="date">{d}</span>
+        <span className="date">
+          {d}
+          {nye ? (
+            <span className="nye-mark inline" title="New Year">
+              <TreeMark size={18} />
+            </span>
+          ) : null}
+        </span>
         <span className="meta">{meta}</span>
       </div>
       <section className="timeline">

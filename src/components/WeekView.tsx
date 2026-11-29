@@ -1,3 +1,4 @@
+import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
 import { formatHmRange } from '../lib/hours'
 import type { HourMode, Lang, Shift } from '../lib/types'
@@ -35,7 +36,8 @@ export function WeekView({
       {days.map((ymd) => {
         const work = starts.has(ymd)
         const spill = starts.has(addDays(ymd, -1))
-        const { d } = parseYmd(ymd)
+        const { m, d } = parseYmd(ymd)
+        const nye = m === 1 && d === 1
         let meta = offLabel
         if (spill && work) {
           meta = `${formatHmRange('00:00', pattern.end, hourMode, lang)} · ${formatHmRange(pattern.start, pattern.end, hourMode, lang)}`
@@ -48,14 +50,21 @@ export function WeekView({
           <button
             key={ymd}
             type="button"
-            className={`week-card${work || spill ? ' is-work' : ''}${ymd === selected ? ' is-selected' : ''}`}
+            className={`week-card${work || spill ? ' is-work' : ''}${nye ? ' is-nye' : ''}${ymd === selected ? ' is-selected' : ''}`}
             onClick={() => onSelect(ymd)}
           >
             <span className="dow">
               {labels[dowMon0(ymd)]}
               {ymd === today ? ` · ${todayLabel}` : ''}
             </span>
-            <span className="date">{d}</span>
+            <span className="date">
+              {d}
+              {nye ? (
+                <span className="nye-mark inline">
+                  <TreeMark size={16} />
+                </span>
+              ) : null}
+            </span>
             <span className="meta">{meta}</span>
           </button>
         )

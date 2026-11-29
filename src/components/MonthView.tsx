@@ -1,9 +1,15 @@
 import { Snowflake } from './Snowflake'
+import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
 import { formatHm, formatHmRange } from '../lib/hours'
 import type { HourMode, Lang } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
 import type { Shift } from '../lib/types'
+
+function isNewYearDay(ymd: string) {
+  const { m, d } = parseYmd(ymd)
+  return m === 1 && d === 1
+}
 
 export function MonthView({
   year,
@@ -45,11 +51,13 @@ export function MonthView({
           const { m, d } = parseYmd(ymd)
           const work = starts.has(ymd)
           const spillOnly = !work && starts.has(addDays(ymd, -1))
+          const nye = isNewYearDay(ymd)
           const classes = [
             'day-cell',
             m !== month ? 'is-outside' : '',
             work ? 'is-work' : '',
             spillOnly ? 'is-spill' : '',
+            nye ? 'is-nye' : '',
             ymd === today ? 'is-today' : '',
             ymd === selected ? 'is-selected' : '',
           ]
@@ -67,8 +75,14 @@ export function MonthView({
               className={`${classes} pressable`}
               onClick={() => onSelect(ymd)}
               aria-current={ymd === today ? 'date' : undefined}
+              aria-label={nye ? `${d}, New Year` : undefined}
             >
               <span className="day-num">{d}</span>
+              {nye ? (
+                <span className="nye-mark" title="New Year">
+                  <TreeMark size={15} />
+                </span>
+              ) : null}
               {work ? (
                 winter ? (
                   <span className="work-mark">
