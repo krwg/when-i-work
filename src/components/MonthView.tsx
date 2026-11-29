@@ -1,7 +1,8 @@
 import { Snowflake } from './Snowflake'
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHm, formatHmRange, prefersCompactHours } from '../lib/hours'
+import { useIsMobileLayout } from '../hooks/useMediaQuery'
+import { formatHm, formatHmRange, shouldCompactHours } from '../lib/hours'
 import type { HourMode, Lang } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
 import type { Shift } from '../lib/types'
@@ -36,9 +37,10 @@ export function MonthView({
   hourMode: HourMode
   onSelect: (ymd: string) => void
 }) {
+  const mobile = useIsMobileLayout()
   const days = monthMatrix(year, month, weekStartsOn)
   const labels = dowLabels(lang)
-  const compact = prefersCompactHours(hourMode, lang)
+  const compact = shouldCompactHours(hourMode, lang, mobile)
 
   return (
     <div className="month-wrap">

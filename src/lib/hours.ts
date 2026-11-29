@@ -59,7 +59,7 @@ export function formatHourTick(hour: number, mode: HourMode, lang: Lang, opts: F
   }).format(date)
 }
 
-/** Prefer compact labels whenever 12-hour cycle is active (month cells, tight UI). */
-export function prefersCompactHours(mode: HourMode, lang: Lang) {
-  return resolveHourCycle(mode, lang) === 'h12'
+/** Compact 12h labels (9p) on mobile only; desktop keeps full AM/PM. */
+export function shouldCompactHours(mode: HourMode, lang: Lang, isMobile: boolean) {
+  return isMobile && resolveHourCycle(mode, lang) === 'h12'
 }

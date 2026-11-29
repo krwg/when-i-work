@@ -1,6 +1,7 @@
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHmRange, formatHourTick, prefersCompactHours } from '../lib/hours'
+import { useIsMobileLayout } from '../hooks/useMediaQuery'
+import { formatHmRange, formatHourTick, shouldCompactHours } from '../lib/hours'
 import { useNow } from '../hooks/useNow'
 import type { HourMode, Lang, ScheduleFile, Shift } from '../lib/types'
 import { addDays, dowMon0, hmToRatio, parseYmd, wallParts } from '../lib/time'
@@ -32,7 +33,8 @@ export function DayView({
   // Overnight tail from yesterday — also on the second night of a 2/2 pair
   const spill = starts.has(addDays(ymd, -1))
   const nye = parsed.m === 1 && parsed.d === 1
-  const compact = prefersCompactHours(hourMode, lang)
+  const mobile = useIsMobileLayout()
+  const compact = shouldCompactHours(hourMode, lang, mobile)
   const blocks: { from: string; to: string; kind: 'spill' | 'work' }[] = []
   if (spill) blocks.push({ from: '00:00', to: cfg.pattern.end, kind: 'spill' })
   if (work) blocks.push({ from: cfg.pattern.start, to: '24:00', kind: 'work' })

@@ -1,6 +1,7 @@
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHmRange, prefersCompactHours } from '../lib/hours'
+import { useIsMobileLayout } from '../hooks/useMediaQuery'
+import { formatHmRange, shouldCompactHours } from '../lib/hours'
 import type { HourMode, Lang, Shift } from '../lib/types'
 import { addDays, dowMon0, parseYmd, weekDates } from '../lib/time'
 
@@ -31,7 +32,8 @@ export function WeekView({
 }) {
   const days = weekDates(anchor, weekStartsOn)
   const labels = dowLabels(lang)
-  const compact = prefersCompactHours(hourMode, lang)
+  const mobile = useIsMobileLayout()
+  const compact = shouldCompactHours(hourMode, lang, mobile)
   return (
     <div className="week-grid">
       {days.map((ymd) => {

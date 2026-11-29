@@ -14,7 +14,8 @@ import { useHourFormat } from './hooks/useHourFormat'
 import { useSeason } from './hooks/useSeason'
 import { useTheme } from './hooks/useTheme'
 import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
-import { formatHm, formatHmRange, prefersCompactHours } from './lib/hours'
+import { useIsMobileLayout } from './hooks/useMediaQuery'
+import { formatHm, formatHmRange, shouldCompactHours } from './lib/hours'
 import { detectLang, I18N, type I18nKey } from './lib/i18n'
 import { githubProfileUrl } from './lib/github'
 import { buildShifts, effectiveUntil, indexStarts, shiftsToIcs, todayInZone } from './lib/schedule'
@@ -62,8 +63,9 @@ export default function App() {
     (ymd: string) => formatDayLabel(ymd, lang, cfg.profile.timezone),
     [lang],
   )
+  const mobile = useIsMobileLayout()
   const formatTime = useCallback((hm: string) => formatHm(hm, hourMode, lang), [hourMode, lang])
-  const hourCompact = prefersCompactHours(hourMode, lang)
+  const hourCompact = shouldCompactHours(hourMode, lang, mobile)
 
   useEffect(() => {
     const id = window.setInterval(() => setTick((n) => n + 1), 30_000)
