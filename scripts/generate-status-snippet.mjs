@@ -103,7 +103,7 @@ const payload = {
   state: current ? 'working' : 'off',
   title,
   description,
-  ogTitle: `${title}, When I work`,
+  ogTitle: title === 'When I work' ? title : `${title}, When I work`,
   ogDescription: description,
 }
 writeFileSync(join(outDir, 'status.json'), `${JSON.stringify(payload, null, 2)}\n`)
