@@ -111,6 +111,7 @@ a { color: inherit; }
 
 .app {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(280px, 320px) 1fr;
   min-height: 100vh;
@@ -123,16 +124,11 @@ a { color: inherit; }
 }
 
 .ambient-snow {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
-}
-
-.app > *:not(.ambient-snow) {
-  position: relative;
-  z-index: 1;
 }
 
 .ambient-snow .flake {
@@ -1156,6 +1152,9 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
   }
 
   .week-grid { grid-template-columns: 1fr; }
+
+  /* Lighter snowfall on phones — keep drawer/menu stacking intact */
+  .ambient-snow .flake:nth-child(n + 9) { display: none; }
 }
 
 @media (max-width: 640px) {
