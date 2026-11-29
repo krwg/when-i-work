@@ -53,7 +53,8 @@ therefore still *on duty* until 09:00, even though that calendar day is marked a
 
 The published window auto-extends to at least **12 months ahead** of today, so `until` in JSON does not need yearly hand edits.
 
-The whole schedule is data, not code: [`src/data/schedule.json`](./src/data/schedule.json).
+The whole schedule is data, not code: [`src/data/schedule.json`](./src/data/schedule.json).  
+CI runs `npm run validate:schedule` (schema rules + 2/2 override checks). Schema: [`schemas/schedule.schema.json`](./schemas/schedule.schema.json). How to add a time override: [CONTRIBUTING](./.github/CONTRIBUTING.md#editing-the-schedule).
 
 ## Tech
 
@@ -85,6 +86,7 @@ Opens without browser chrome (`display: standalone`). First online visit fills t
 ```bash
 npm install
 npm run dev      # local dev server
+npm run validate:schedule  # schedule.json shape + 2/2 overrides
 npm test         # shift-logic tests
 npm run build    # production build (+ status snippet)
 npm run test:e2e # Playwright snapshots (needs browsers)

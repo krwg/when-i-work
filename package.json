@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "lint": "oxlint",
     "preview": "vite preview",
+    "validate:schedule": "node scripts/validate-schedule.mjs",
     "status:snippet": "node scripts/generate-status-snippet.mjs",
     "ics": "node scripts/generate-shifts-ics.mjs"
   },

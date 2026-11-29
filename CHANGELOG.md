@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Schedule validation: JSON Schema + `npm run validate:schedule` in CI (2/2 override coherence, synced JSON copies)
 - Micro-holidays registry: Jan 1 tree, Dec 31 spark; data-driven, easy to extend
 - Seasons as a system: Auto + Spring / Summer / Autumn / Winter / Off — light accents, marks, ambient (winter density unchanged)
 - PWA: web manifest, 192/512 icons, standalone display; SW caches shell + status (network-first); install notes in README

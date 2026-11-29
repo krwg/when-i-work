@@ -52,7 +52,8 @@
 
 Окно публикации само удлиняется минимум на **12 месяцев вперёд** от сегодняшнего дня.
 
-Данные, не код: [`src/data/schedule.json`](./src/data/schedule.json).
+Данные, не код: [`src/data/schedule.json`](./src/data/schedule.json).  
+CI: `npm run validate:schedule` (схема + проверки 2/2). Схема: [`schemas/schedule.schema.json`](./schemas/schedule.schema.json). Как добавить override: [CONTRIBUTING](./.github/CONTRIBUTING.md#editing-the-schedule).
 
 ## Техника
 
@@ -82,10 +83,12 @@
 ```bash
 npm install
 npm run dev
+npm run validate:schedule
 npm test
 npm run build
 npm run test:e2e
 ```
+
 
 
 `base: '/when-i-work/'` в Vite — для project Pages. Локально смотри через `npm run dev` или `vite preview`.

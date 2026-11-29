@@ -27,11 +27,32 @@ PRs are optional and reviewed case-by-case. Prefer discussing in an issue first.
 
 ```bash
 npm install
+npm run validate:schedule
 npm test
 npm run build   # may require CI on Windows if WDAC blocks native bundlers
 ```
 
 Do not commit secrets. Do not expand `schedule.json` with personal contact data.
+
+## Editing the schedule
+
+Source of truth: [`src/data/schedule.json`](../src/data/schedule.json) (keep [`data/schedule.json`](../data/schedule.json) in sync — CI fails if they differ).
+
+JSON Schema: [`schemas/schedule.schema.json`](../schemas/schedule.schema.json).
+
+### Add a time override
+
+Night shifts default to `pattern.start` / `pattern.end` (usually `21:00` → `09:00`). When a start day differs:
+
+1. Confirm the date is a **work-start** day under the 2/2 pattern (`anchorDate`, `workDays`, `offDays`). Overrides on off days fail validation.
+2. Add one entry under `timeOverrides`:
+
+```json
+"2027-11-30": { "start": "19:30", "end": "07:30" }
+```
+
+3. Do **not** add overrides that merely repeat the default times.
+4. Run `npm run validate:schedule` (and keep both JSON copies identical).
 
 ## Code of conduct
 
