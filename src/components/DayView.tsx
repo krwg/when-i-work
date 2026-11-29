@@ -1,6 +1,6 @@
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHm, formatHmRange, formatHourTick, prefersCompactHours } from '../lib/hours'
+import { formatHmRange, formatHourTick, prefersCompactHours } from '../lib/hours'
 import { useNow } from '../hooks/useNow'
 import type { HourMode, Lang, ScheduleFile, Shift } from '../lib/types'
 import { addDays, dowMon0, hmToRatio, parseYmd, wallParts } from '../lib/time'
