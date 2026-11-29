@@ -34,6 +34,7 @@
 - **Ссылки с состоянием** — например `?lang=ru&date=2026-12-01`
 - **Embed** — `?embed=1` для компактной карточки в Notion / README
 - **Подписка ICS** — живой фид [`/shifts.ics`](https://krwg.github.io/when-i-work/shifts.ics) (Настройки → скопировать ссылку); разовая выгрузка тоже есть
+- **PWA** — «На экран Домой»; без браузерного хрома; оффлайн — последний кэш оболочки и графика
 - **Часовой пояс** — всегда `GMT+3 (Europe/Moscow)`
 
 <p align="center">
@@ -59,13 +60,20 @@
 | Деплой | GitHub Pages через Actions |
 | Линт / unit | oxlint, Vitest (`npm test`) |
 | Visual | Playwright-снимки (статус + сетка декабря) |
-| Offline | опциональный SW кэширует `schedule.json` (не ставится при `prefers-reduced-data`) |
+| Offline / PWA | [`manifest.webmanifest`](./public/manifest.webmanifest) + SW (не ставится при `prefers-reduced-data`); `.ics` не кэшируется |
 | Social | OG-картинка + CI-сниппет [`public/status.json`](./public/status.json) |
 | Календарь | [`public/shifts.ics`](./public/shifts.ics) на каждый деплой / cron ~6ч (`REFRESH-INTERVAL` в файле; HTTP-кэш задаёт Pages) |
 
 - `StatusCard` крутит свой таймер (`useNow`), остальной UI не дёргается каждый кадр.
 - Движок смен: [`src/lib/schedule.ts`](./src/lib/schedule.ts).
 - «Роутинг» — только query: `lang`, `date`, `embed`.
+
+## Установка (PWA)
+
+- **iPhone / iPad (Safari):** Поделиться → **На экран «Домой»**
+- **Android (Chrome):** меню → **Установить приложение** / **Добавить на главный экран**
+
+Открывается без хрома браузера (`display: standalone`). Первый онлайн-визит наполняет кэш; оффлайн потом показывает сохранённый график и пометку в сайдбаре.
 
 ## Разработка
 
@@ -76,6 +84,7 @@ npm test
 npm run build
 npm run test:e2e
 ```
+
 
 `base: '/when-i-work/'` в Vite — для project Pages. Локально смотри через `npm run dev` или `vite preview`.
 

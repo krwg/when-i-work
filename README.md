@@ -34,6 +34,7 @@ Friends, family and colleagues open a link instead of asking.
 - **Shareable links** — any state is a URL, e.g. `?lang=ru&date=2026-12-01`
 - **Embed** — `?embed=1` for a compact status card (Notion / README iframes)
 - **ICS subscription** — live feed at [`/shifts.ics`](https://krwg.github.io/when-i-work/shifts.ics) (Settings → copy link); one-shot download still available
+- **PWA** — Add to Home Screen; opens standalone; offline uses the last cached shell + schedule
 - **Timezone-explicit** — always labelled `GMT+3 (Europe/Moscow)`
 
 <p align="center">
@@ -60,7 +61,7 @@ The whole schedule is data, not code: [`src/data/schedule.json`](./src/data/sche
 | Deploy | GitHub Pages via GitHub Actions |
 | Lint / unit | oxlint, Vitest for shift logic (`npm test`) |
 | Visual | Playwright snapshots (status card + December grid) |
-| Offline | optional service worker caches `schedule.json` (skips when `prefers-reduced-data`) |
+| Offline / PWA | [`manifest.webmanifest`](./public/manifest.webmanifest) + SW shell cache (skips when `prefers-reduced-data`); `.ics` never cached |
 | Social | Open Graph image + CI-generated [`public/status.json`](./public/status.json) snippet |
 | Calendar feed | [`public/shifts.ics`](./public/shifts.ics) regenerated on every Pages deploy / 6h cron (`REFRESH-INTERVAL` in-file; Pages owns HTTP cache) |
 
@@ -69,6 +70,13 @@ Architecture notes worth knowing:
 - `StatusCard` owns its own high-frequency clock (`useNow`); the rest of the app does not re-render every frame.
 - Pattern engine lives in [`src/lib/schedule.ts`](./src/lib/schedule.ts): start dates, overnight spillover, status, ICS.
 - URL state (`lang`, `date`, `embed`) is the only “routing”.
+
+## Install (PWA)
+
+- **iPhone / iPad (Safari):** Share → **Add to Home Screen**
+- **Android (Chrome):** menu → **Install app** / **Add to Home screen**
+
+Opens without browser chrome (`display: standalone`). First online visit fills the cache; later offline loads show the saved schedule and a small offline note.
 
 ## Development
 

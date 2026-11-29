@@ -17,6 +17,7 @@ function prefersReducedData() {
   }
 }
 
+// PWA SW: shell + schedule/status cache. Skipped on prefers-reduced-data.
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !prefersReducedData()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {

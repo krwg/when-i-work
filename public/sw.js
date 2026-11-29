@@ -1,16 +1,23 @@
-/* Optional schedule cache — not a full PWA. Respects prefers-reduced-data. */
-const CACHE = 'when-i-work-schedule-v1'
-const SCHEDULE_PATHS = [
-  '/when-i-work/assets/',
-  'schedule.json',
+/* PWA shell + schedule/status cache. Skips .ics. Honours prefers-reduced-data via registration. */
+const CACHE = 'when-i-work-pwa-v1'
+const SCOPE = '/when-i-work/'
+const PRECACHE = [
+  SCOPE,
+  `${SCOPE}index.html`,
+  `${SCOPE}manifest.webmanifest`,
+  `${SCOPE}favicon.svg`,
+  `${SCOPE}favicon-light.svg`,
+  `${SCOPE}favicon-dark.svg`,
+  `${SCOPE}icon-192.png`,
+  `${SCOPE}icon-512.png`,
+  `${SCOPE}apple-touch-icon.jpg`,
+  `${SCOPE}status.json`,
 ]
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()
   event.waitUntil(
-    caches.open(CACHE).then((cache) =>
-      cache.addAll(['/when-i-work/', '/when-i-work/index.html']).catch(() => undefined),
-    ),
+    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE).catch(() => undefined)),
   )
 })
 
@@ -23,31 +30,51 @@ self.addEventListener('activate', (event) => {
   self.clients.claim()
 })
 
+async function networkFirst(req, cacheKey) {
+  const cache = await caches.open(CACHE)
+  try {
+    const fresh = await fetch(req)
+    if (fresh.ok) cache.put(cacheKey || req, fresh.clone())
+    return fresh
+  } catch {
+    const hit = await cache.match(cacheKey || req)
+    if (hit) return hit
+    throw new Error('offline')
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
+
   const url = new URL(req.url)
-  // Never intercept calendar subscription / status API — clients need origin freshness.
-  if (url.pathname.endsWith('.ics') || url.pathname.endsWith('/status.json')) {
+  if (url.origin !== self.location.origin) return
+  if (!url.pathname.startsWith(SCOPE)) return
+
+  // Live calendar subscription — never cache
+  if (url.pathname.endsWith('.ics')) return
+
+  // App shell navigations
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      networkFirst(req, `${SCOPE}index.html`).catch(async () => {
+        const cache = await caches.open(CACHE)
+        return (
+          (await cache.match(`${SCOPE}index.html`)) ||
+          (await cache.match(SCOPE)) ||
+          Response.error()
+        )
+      }),
+    )
     return
   }
-  const isSchedule =
-    url.pathname.endsWith('/schedule.json') ||
-    url.pathname.includes('/assets/') && url.pathname.includes('schedule')
-  if (!isSchedule && !SCHEDULE_PATHS.some((p) => url.pathname.includes('schedule'))) {
+
+  // status.json: network-first, last-known offline (messengers still get fresh when online)
+  if (url.pathname.endsWith('/status.json')) {
+    event.respondWith(networkFirst(req))
     return
   }
-  event.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      try {
-        const fresh = await fetch(req)
-        if (fresh.ok) cache.put(req, fresh.clone())
-        return fresh
-      } catch {
-        const hit = await cache.match(req)
-        if (hit) return hit
-        throw new Error('offline')
-      }
-    }),
-  )
+
+  // Same-origin app assets (JS/CSS/schedule chunk, icons)
+  event.respondWith(networkFirst(req))
 })
