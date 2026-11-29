@@ -19,6 +19,14 @@ export function effectiveUntil(cfg: ScheduleFile, nowMs = Date.now()) {
   return auto > cfg.pattern.until ? auto : cfg.pattern.until
 }
 
+export function shiftTimesForDate(cfg: ScheduleFile, ymd: string) {
+  const o = cfg.timeOverrides?.[ymd]
+  return {
+    start: o?.start ?? cfg.pattern.start,
+    end: o?.end ?? cfg.pattern.end,
+  }
+}
+
 export function buildShifts(cfg: ScheduleFile, nowMs = Date.now()): Shift[] {
   const p = cfg.pattern
   const tz = cfg.profile.timezone
@@ -27,9 +35,10 @@ export function buildShifts(cfg: ScheduleFile, nowMs = Date.now()): Shift[] {
   let cur = p.from
   while (cur < until) {
     if (isWorkStartDate(cfg, cur)) {
-      const startMs = zonedDateTimeToUtc(cur, p.start, tz)
-      const endMs = zonedDateTimeToUtc(addDays(cur, 1), p.end, tz)
-      out.push({ date: cur, start: p.start, end: p.end, startMs, endMs })
+      const { start, end } = shiftTimesForDate(cfg, cur)
+      const startMs = zonedDateTimeToUtc(cur, start, tz)
+      const endMs = zonedDateTimeToUtc(addDays(cur, 1), end, tz)
+      out.push({ date: cur, start, end, startMs, endMs })
     }
     cur = addDays(cur, 1)
   }

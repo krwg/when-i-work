@@ -378,7 +378,6 @@ export default function App() {
               today={today}
               selected={selected}
               starts={starts}
-              pattern={cfg.pattern}
               winter={winter}
               hourMode={hourMode}
               onSelect={(ymd) => {
@@ -395,7 +394,6 @@ export default function App() {
                 today={today}
                 selected={selected}
                 starts={starts}
-                pattern={cfg.pattern}
                 hourMode={hourMode}
                 offLabel={t('off')}
                 todayLabel={t('today')}

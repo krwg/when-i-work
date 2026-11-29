@@ -29,15 +29,17 @@ export function DayView({
   const nowMs = useNow(1000)
   const parsed = parseYmd(ymd)
   const { d } = parsed
-  const work = starts.has(ymd)
+  const shift = starts.get(ymd)
+  const prev = starts.get(addDays(ymd, -1))
+  const work = Boolean(shift)
   // Overnight tail from yesterday — also on the second night of a 2/2 pair
-  const spill = starts.has(addDays(ymd, -1))
+  const spill = Boolean(prev)
   const nye = parsed.m === 1 && parsed.d === 1
   const mobile = useIsMobileLayout()
   const compact = shouldCompactHours(hourMode, lang, mobile)
   const blocks: { from: string; to: string; kind: 'spill' | 'work' }[] = []
-  if (spill) blocks.push({ from: '00:00', to: cfg.pattern.end, kind: 'spill' })
-  if (work) blocks.push({ from: cfg.pattern.start, to: '24:00', kind: 'work' })
+  if (prev) blocks.push({ from: '00:00', to: prev.end, kind: 'spill' })
+  if (shift) blocks.push({ from: shift.start, to: '24:00', kind: 'work' })
 
   const today = wallParts(nowMs, cfg.profile.timezone).date
   let nowLine: number | null = null
@@ -47,10 +49,10 @@ export function DayView({
   }
 
   let meta = labels.off
-  if (spill && work) {
-    meta = `${formatHmRange('00:00', cfg.pattern.end, hourMode, lang, { compact })} · ${formatHmRange(cfg.pattern.start, cfg.pattern.end, hourMode, lang, { compact })}`
-  } else if (work) {
-    meta = formatHmRange(cfg.pattern.start, cfg.pattern.end, hourMode, lang, { compact })
+  if (spill && work && shift && prev) {
+    meta = `${formatHmRange('00:00', prev.end, hourMode, lang, { compact })} · ${formatHmRange(shift.start, shift.end, hourMode, lang, { compact })}`
+  } else if (work && shift) {
+    meta = formatHmRange(shift.start, shift.end, hourMode, lang, { compact })
   } else if (spill) {
     meta = `${labels.continuesFrom} ${addDays(ymd, -1)}`
   }

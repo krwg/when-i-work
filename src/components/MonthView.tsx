@@ -20,7 +20,6 @@ export function MonthView({
   today,
   selected,
   starts,
-  pattern,
   winter,
   hourMode,
   onSelect,
@@ -32,7 +31,6 @@ export function MonthView({
   today: string
   selected: string
   starts: Map<string, Shift>
-  pattern: { start: string; end: string }
   winter: boolean
   hourMode: HourMode
   onSelect: (ymd: string) => void
@@ -52,8 +50,10 @@ export function MonthView({
       <div className="month-grid" role="grid">
         {days.map((ymd) => {
           const { m, d } = parseYmd(ymd)
-          const work = starts.has(ymd)
-          const spillOnly = !work && starts.has(addDays(ymd, -1))
+          const shift = starts.get(ymd)
+          const prev = starts.get(addDays(ymd, -1))
+          const work = Boolean(shift)
+          const spillOnly = !work && Boolean(prev)
           const nye = isNewYearDay(ymd)
           const classes = [
             'day-cell',
@@ -66,10 +66,10 @@ export function MonthView({
           ]
             .filter(Boolean)
             .join(' ')
-          const meta = work
-            ? formatHmRange(pattern.start, pattern.end, hourMode, lang, { compact })
-            : spillOnly
-              ? `–${formatHm(pattern.end, hourMode, lang, { compact })}`
+          const meta = shift
+            ? formatHmRange(shift.start, shift.end, hourMode, lang, { compact })
+            : prev
+              ? `–${formatHm(prev.end, hourMode, lang, { compact })}`
               : ''
           return (
             <button

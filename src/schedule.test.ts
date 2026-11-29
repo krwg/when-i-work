@@ -58,3 +58,26 @@ describe('overnight active shift', () => {
     expect(activeShift(shifts, afterEnd)).toBeNull()
   })
 })
+
+describe('timeOverrides Nov–Dec 2027', () => {
+  it('applies early and late starts from the work calendar', () => {
+    const byDate = new Map(buildShifts(cfg).map((s) => [s.date, s]))
+    expect(byDate.get('2027-11-02')).toMatchObject({ start: '20:30', end: '08:30' })
+    expect(byDate.get('2027-11-10')).toMatchObject({ start: '21:00', end: '09:00' })
+    expect(byDate.get('2027-11-30')).toMatchObject({ start: '19:30', end: '07:30' })
+    expect(byDate.get('2027-12-01')).toMatchObject({ start: '21:00', end: '09:00' })
+    expect(byDate.get('2027-12-04')).toMatchObject({ start: '20:30', end: '08:30' })
+    expect(byDate.get('2027-12-12')).toMatchObject({ start: '20:30', end: '08:30' })
+    expect(byDate.get('2027-12-13')).toMatchObject({ start: '21:00', end: '09:00' })
+    expect(byDate.get('2027-12-28')).toMatchObject({ start: '20:30', end: '08:30' })
+  })
+
+  it('keeps Nov 30 19:30→07:30 active at Dec 1 03:00 Moscow', () => {
+    const shifts = buildShifts(cfg)
+    const duringTail = zonedDateTimeToUtc('2027-12-01', '03:00', cfg.profile.timezone)
+    const current = activeShift(shifts, duringTail)
+    expect(current?.date).toBe('2027-11-30')
+    expect(current?.start).toBe('19:30')
+    expect(current?.end).toBe('07:30')
+  })
+})

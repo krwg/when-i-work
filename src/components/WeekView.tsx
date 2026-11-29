@@ -12,7 +12,6 @@ export function WeekView({
   today,
   selected,
   starts,
-  pattern,
   hourMode,
   offLabel,
   todayLabel,
@@ -24,7 +23,6 @@ export function WeekView({
   today: string
   selected: string
   starts: Map<string, Shift>
-  pattern: { start: string; end: string }
   hourMode: HourMode
   offLabel: string
   todayLabel: string
@@ -37,17 +35,19 @@ export function WeekView({
   return (
     <div className="week-grid">
       {days.map((ymd) => {
-        const work = starts.has(ymd)
-        const spill = starts.has(addDays(ymd, -1))
+        const shift = starts.get(ymd)
+        const prev = starts.get(addDays(ymd, -1))
+        const work = Boolean(shift)
+        const spill = Boolean(prev)
         const { m, d } = parseYmd(ymd)
         const nye = m === 1 && d === 1
         let meta = offLabel
-        if (spill && work) {
-          meta = `${formatHmRange('00:00', pattern.end, hourMode, lang, { compact })} · ${formatHmRange(pattern.start, pattern.end, hourMode, lang, { compact })}`
-        } else if (work) {
-          meta = formatHmRange(pattern.start, pattern.end, hourMode, lang, { compact })
-        } else if (spill) {
-          meta = formatHmRange('00:00', pattern.end, hourMode, lang, { compact })
+        if (spill && work && shift && prev) {
+          meta = `${formatHmRange('00:00', prev.end, hourMode, lang, { compact })} · ${formatHmRange(shift.start, shift.end, hourMode, lang, { compact })}`
+        } else if (work && shift) {
+          meta = formatHmRange(shift.start, shift.end, hourMode, lang, { compact })
+        } else if (spill && prev) {
+          meta = formatHmRange('00:00', prev.end, hourMode, lang, { compact })
         }
         return (
           <button

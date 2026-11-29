@@ -26,6 +26,8 @@ export type ScheduleFile = {
     until: string
     note?: string
   }
+  /** Per-start-date time overrides when not the default 21:00→09:00. */
+  timeOverrides?: Record<string, { start: string; end: string }>
   settings: {
     weekStartsOn: 0 | 1
   }
