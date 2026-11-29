@@ -53,6 +53,7 @@ export function computeStatus(
   nowMs: number,
   formatDay: (ymd: string) => string,
   copy: { untilEndHint: string; untilNextHint: string; noShift: string },
+  formatTime: (hm: string) => string = (hm) => hm,
 ): StatusSnapshot {
   const current = activeShift(shifts, nowMs)
   if (current) {
@@ -64,8 +65,8 @@ export function computeStatus(
       remainMs,
       progress: Math.min(1, remainMs / total),
       hint: copy.untilEndHint
-        .replace('{start}', current.start)
-        .replace('{end}', current.end)
+        .replace('{start}', formatTime(current.start))
+        .replace('{end}', formatTime(current.end))
         .replace('{day}', formatDay(current.date)),
     }
   }
@@ -77,7 +78,7 @@ export function computeStatus(
       remainMs: next.startMs - nowMs,
       progress: null,
       hint: copy.untilNextHint
-        .replace('{start}', next.start)
+        .replace('{start}', formatTime(next.start))
         .replace('{day}', formatDay(next.date)),
     }
   }

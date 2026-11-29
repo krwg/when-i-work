@@ -10,9 +10,11 @@ import { Snowflake } from './components/Snowflake'
 import { StatusCard } from './components/StatusCard'
 import { Toolbar } from './components/Toolbar'
 import { WeekView } from './components/WeekView'
+import { useHourFormat } from './hooks/useHourFormat'
 import { useSeason } from './hooks/useSeason'
 import { useTheme } from './hooks/useTheme'
 import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
+import { formatHm, formatHmRange } from './lib/hours'
 import { detectLang, I18N, type I18nKey } from './lib/i18n'
 import { githubProfileUrl } from './lib/github'
 import { buildShifts, effectiveUntil, indexStarts, shiftsToIcs, todayInZone } from './lib/schedule'
@@ -38,6 +40,7 @@ export default function App() {
   const embed = isEmbedMode()
   const { mode: themeMode, cycle: cycleTheme } = useTheme()
   const { mode: seasonMode, active: winter, cycle: cycleSeason } = useSeason(cfg.profile.timezone)
+  const { mode: hourMode, cycle: cycleHours } = useHourFormat()
   const [lang, setLang] = useState<Lang>(() => url0.lang ?? detectLang())
   const [view, setView] = useState<ViewMode>('month')
   const [selected, setSelected] = useState(() => url0.date ?? todayInZone(cfg))
@@ -59,6 +62,7 @@ export default function App() {
     (ymd: string) => formatDayLabel(ymd, lang, cfg.profile.timezone),
     [lang],
   )
+  const formatTime = useCallback((hm: string) => formatHm(hm, hourMode, lang), [hourMode, lang])
 
   useEffect(() => {
     const id = window.setInterval(() => setTick((n) => n + 1), 30_000)
@@ -213,6 +217,7 @@ export default function App() {
           <StatusCard
             shifts={shifts}
             formatDay={formatDay}
+            formatTime={formatTime}
             winter={winter}
             labels={{
               now: t('now'),
@@ -244,9 +249,7 @@ export default function App() {
                         }}
                       >
                         <strong>{formatDay(s.date)}</strong>
-                        <span>
-                          {s.start}–{s.end}
-                        </span>
+                        <span>{formatHmRange(s.start, s.end, hourMode, lang)}</span>
                       </button>
                     </li>
                   ))
@@ -296,6 +299,7 @@ export default function App() {
                 lang={lang}
                 themeMode={themeMode}
                 seasonMode={seasonMode}
+                hourMode={hourMode}
                 copied={copied}
                 labels={{
                   settings: t('settings'),
@@ -308,6 +312,10 @@ export default function App() {
                   seasonAuto: t('seasonAuto'),
                   seasonWinter: t('seasonWinter'),
                   seasonOff: t('seasonOff'),
+                  hours: t('hours'),
+                  hoursAuto: t('hoursAuto'),
+                  hours12: t('hours12'),
+                  hours24: t('hours24'),
                   copyLink: t('copyLink'),
                   copied: t('copied'),
                   exportIcs: t('exportIcs'),
@@ -315,6 +323,7 @@ export default function App() {
                 onLang={setLang}
                 onTheme={cycleTheme}
                 onSeason={cycleSeason}
+                onHours={cycleHours}
                 onCopy={copyLink}
                 onExportIcs={exportIcs}
               />
@@ -368,13 +377,14 @@ export default function App() {
               starts={starts}
               pattern={cfg.pattern}
               winter={winter}
+              hourMode={hourMode}
               onSelect={(ymd) => {
                 setSelected(ymd)
                 setView('day')
               }}
             />
-            ) : null}
-            {view === 'week' ? (
+          ) : null}
+          {view === 'week' ? (
               <WeekView
                 anchor={selected}
                 weekStartsOn={cfg.settings.weekStartsOn}
@@ -383,6 +393,7 @@ export default function App() {
                 selected={selected}
                 starts={starts}
                 pattern={cfg.pattern}
+                hourMode={hourMode}
                 offLabel={t('off')}
                 todayLabel={t('today')}
                 onSelect={(ymd) => {
@@ -397,6 +408,7 @@ export default function App() {
                 lang={lang}
                 cfg={cfg}
                 starts={starts}
+                hourMode={hourMode}
                 labels={{
                   off: t('off'),
                   continuesFrom: t('continuesFrom'),

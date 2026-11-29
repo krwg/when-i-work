@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Lang, SeasonMode, ThemeMode } from '../lib/types'
+import type { HourMode, Lang, SeasonMode, ThemeMode } from '../lib/types'
 
 export function SettingsMenu({
   lang,
   themeMode,
   seasonMode,
+  hourMode,
   copied,
   labels,
   onLang,
   onTheme,
   onSeason,
+  onHours,
   onCopy,
   onExportIcs,
 }: {
   lang: Lang
   themeMode: ThemeMode
   seasonMode: SeasonMode
+  hourMode: HourMode
   copied: boolean
   labels: {
     settings: string
@@ -28,6 +31,10 @@ export function SettingsMenu({
     seasonAuto: string
     seasonWinter: string
     seasonOff: string
+    hours: string
+    hoursAuto: string
+    hours12: string
+    hours24: string
     copyLink: string
     copied: string
     exportIcs: string
@@ -35,6 +42,7 @@ export function SettingsMenu({
   onLang: (lang: Lang) => void
   onTheme: () => void
   onSeason: () => void
+  onHours: () => void
   onCopy: () => void
   onExportIcs: () => void
 }) {
@@ -65,6 +73,8 @@ export function SettingsMenu({
       : seasonMode === 'winter'
         ? labels.seasonWinter
         : labels.seasonOff
+  const hoursLabel =
+    hourMode === 'auto' ? labels.hoursAuto : hourMode === 'h12' ? labels.hours12 : labels.hours24
 
   return (
     <div className={`settings-menu${open ? ' is-open' : ''}`} ref={rootRef}>
@@ -112,6 +122,17 @@ export function SettingsMenu({
           >
             <span>{labels.season}</span>
             <strong>{seasonLabel}</strong>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="pressable"
+            onClick={() => {
+              onHours()
+            }}
+          >
+            <span>{labels.hours}</span>
+            <strong>{hoursLabel}</strong>
           </button>
           <button
             type="button"

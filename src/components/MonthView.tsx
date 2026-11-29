@@ -1,6 +1,7 @@
 import { Snowflake } from './Snowflake'
 import { dowLabels } from '../lib/format'
-import type { Lang } from '../lib/types'
+import { formatHm, formatHmRange } from '../lib/hours'
+import type { HourMode, Lang } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
 import type { Shift } from '../lib/types'
 
@@ -14,6 +15,7 @@ export function MonthView({
   starts,
   pattern,
   winter,
+  hourMode,
   onSelect,
 }: {
   year: number
@@ -25,6 +27,7 @@ export function MonthView({
   starts: Map<string, Shift>
   pattern: { start: string; end: string }
   winter: boolean
+  hourMode: HourMode
   onSelect: (ymd: string) => void
 }) {
   const days = monthMatrix(year, month, weekStartsOn)
@@ -41,18 +44,22 @@ export function MonthView({
         {days.map((ymd) => {
           const { m, d } = parseYmd(ymd)
           const work = starts.has(ymd)
-          const spill = !work && starts.has(addDays(ymd, -1))
+          const spillOnly = !work && starts.has(addDays(ymd, -1))
           const classes = [
             'day-cell',
             m !== month ? 'is-outside' : '',
             work ? 'is-work' : '',
-            spill ? 'is-spill' : '',
+            spillOnly ? 'is-spill' : '',
             ymd === today ? 'is-today' : '',
             ymd === selected ? 'is-selected' : '',
           ]
             .filter(Boolean)
             .join(' ')
-          const meta = work ? `${pattern.start}–${pattern.end}` : spill ? `–${pattern.end}` : ''
+          const meta = work
+            ? formatHmRange(pattern.start, pattern.end, hourMode, lang)
+            : spillOnly
+              ? `–${formatHm(pattern.end, hourMode, lang)}`
+              : ''
           return (
             <button
               key={ymd}
@@ -71,7 +78,7 @@ export function MonthView({
                   <span className="work-pill" aria-hidden />
                 )
               ) : null}
-              {spill && winter ? (
+              {spillOnly && winter ? (
                 <span className="work-mark is-spill-mark">
                   <Snowflake size={11} variant="outline" />
                 </span>

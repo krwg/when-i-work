@@ -1,5 +1,6 @@
 import { dowLabels } from '../lib/format'
-import type { Lang, Shift } from '../lib/types'
+import { formatHmRange } from '../lib/hours'
+import type { HourMode, Lang, Shift } from '../lib/types'
 import { addDays, dowMon0, parseYmd, weekDates } from '../lib/time'
 
 export function WeekView({
@@ -10,6 +11,7 @@ export function WeekView({
   selected,
   starts,
   pattern,
+  hourMode,
   offLabel,
   todayLabel,
   onSelect,
@@ -21,6 +23,7 @@ export function WeekView({
   selected: string
   starts: Map<string, Shift>
   pattern: { start: string; end: string }
+  hourMode: HourMode
   offLabel: string
   todayLabel: string
   onSelect: (ymd: string) => void
@@ -31,18 +34,21 @@ export function WeekView({
     <div className="week-grid">
       {days.map((ymd) => {
         const work = starts.has(ymd)
-        const spill = !work && starts.has(addDays(ymd, -1))
+        const spill = starts.has(addDays(ymd, -1))
         const { d } = parseYmd(ymd)
-        const meta = work
-          ? `${pattern.start}–${pattern.end}`
-          : spill
-            ? `00:00–${pattern.end}`
-            : offLabel
+        let meta = offLabel
+        if (spill && work) {
+          meta = `${formatHmRange('00:00', pattern.end, hourMode, lang)} · ${formatHmRange(pattern.start, pattern.end, hourMode, lang)}`
+        } else if (work) {
+          meta = formatHmRange(pattern.start, pattern.end, hourMode, lang)
+        } else if (spill) {
+          meta = formatHmRange('00:00', pattern.end, hourMode, lang)
+        }
         return (
           <button
             key={ymd}
             type="button"
-            className={`week-card${work ? ' is-work' : ''}${ymd === selected ? ' is-selected' : ''}`}
+            className={`week-card${work || spill ? ' is-work' : ''}${ymd === selected ? ' is-selected' : ''}`}
             onClick={() => onSelect(ymd)}
           >
             <span className="dow">

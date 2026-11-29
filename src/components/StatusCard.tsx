@@ -7,6 +7,7 @@ import type { Shift } from '../lib/types'
 type Props = {
   shifts: Shift[]
   formatDay: (ymd: string) => string
+  formatTime?: (hm: string) => string
   winter?: boolean
   labels: {
     now: string
@@ -19,13 +20,19 @@ type Props = {
   }
 }
 
-export const StatusCard = memo(function StatusCard({ shifts, formatDay, winter, labels }: Props) {
+export const StatusCard = memo(function StatusCard({ shifts, formatDay, formatTime, winter, labels }: Props) {
   const now = useNow(48)
-  const status = computeStatus(shifts, now, formatDay, {
-    untilEndHint: labels.untilEndHint,
-    untilNextHint: labels.untilNextHint,
-    noShift: labels.noShift,
-  })
+  const status = computeStatus(
+    shifts,
+    now,
+    formatDay,
+    {
+      untilEndHint: labels.untilEndHint,
+      untilNextHint: labels.untilNextHint,
+      noShift: labels.noShift,
+    },
+    formatTime,
+  )
   const title = status.titleKey === 'working' ? labels.working : labels.notWorking
   const pct = status.progress == null ? 0 : Math.max(0.04, Math.min(1, status.progress))
 

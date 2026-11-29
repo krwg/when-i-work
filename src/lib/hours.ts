@@ -1,0 +1,41 @@
+import type { HourMode, Lang } from './types'
+
+export function resolveHourCycle(mode: HourMode, lang: Lang): 'h12' | 'h23' {
+  if (mode === 'h12') return 'h12'
+  if (mode === 'h24') return 'h23'
+  return lang === 'en' ? 'h12' : 'h23'
+}
+
+/** Format "HH:MM" (or 24:00) for display. */
+export function formatHm(hm: string, mode: HourMode, lang: Lang) {
+  if (hm === '24:00') {
+    return resolveHourCycle(mode, lang) === 'h12' ? '12:00 AM' : '24:00'
+  }
+  const [hs, ms] = hm.split(':').map(Number)
+  const cycle = resolveHourCycle(mode, lang)
+  if (cycle === 'h23') return `${String(hs).padStart(2, '0')}:${String(ms).padStart(2, '0')}`
+
+  const date = new Date(Date.UTC(2020, 0, 1, hs, ms))
+  return new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h12',
+    timeZone: 'UTC',
+  }).format(date)
+}
+
+export function formatHmRange(from: string, to: string, mode: HourMode, lang: Lang) {
+  const end = to === '24:00' ? `${formatHm('00:00', mode, lang)}+` : formatHm(to, mode, lang)
+  return `${formatHm(from, mode, lang)}–${end}`
+}
+
+export function formatHourTick(hour: number, mode: HourMode, lang: Lang) {
+  const cycle = resolveHourCycle(mode, lang)
+  if (cycle === 'h23') return String(hour).padStart(2, '0')
+  const date = new Date(Date.UTC(2020, 0, 1, hour, 0))
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'ru-RU', {
+    hour: 'numeric',
+    hourCycle: 'h12',
+    timeZone: 'UTC',
+  }).format(date)
+}

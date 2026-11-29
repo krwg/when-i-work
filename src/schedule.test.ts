@@ -30,6 +30,18 @@ describe('effectiveUntil', () => {
   })
 })
 
+describe('day timeline blocks (consecutive work nights)', () => {
+  it('Dec 2 has morning spill from Dec 1 and evening start', () => {
+    const shifts = buildShifts(cfg)
+    const starts = new Map(shifts.map((s) => [s.date, s]))
+    const ymd = '2026-12-02'
+    const work = starts.has(ymd)
+    const spill = starts.has('2026-12-01')
+    expect(work).toBe(true)
+    expect(spill).toBe(true)
+  })
+})
+
 describe('overnight active shift', () => {
   it('keeps Nov 28 21:00→09:00 active at Nov 29 03:30 Moscow', () => {
     const shifts = buildShifts(cfg)
