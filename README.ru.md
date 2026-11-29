@@ -36,7 +36,9 @@
 - **ICS** — выгрузка смен из настроек
 - **Часовой пояс** — всегда `GMT+3 (Europe/Moscow)`
 
-<img src="./docs/screenshot-status.png" alt="Карточка статуса" width="420">
+<p align="center">
+  <img src="./docs/screenshot-day.png" alt="Вид дня с живой шкалой" width="820">
+</p>
 
 ## График
 
