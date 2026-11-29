@@ -1,7 +1,24 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+async function prepareCalendar(page: Page, opts: { hours: 'h12' | 'h24'; date: string }) {
+  await page.addInitScript((hours) => {
+    localStorage.setItem('kogda.hours', hours)
+    localStorage.setItem('kogda.season', 'off')
+    localStorage.setItem('kogda.theme', 'dark')
+  }, opts.hours)
+  await page.goto(`/?lang=en&date=${opts.date}`)
+  await page.getByRole('tab', { name: 'Month' }).click()
+  const grid = page.locator('.month-wrap')
+  await expect(grid).toBeVisible()
+  return grid
+}
 
 test.describe('visual snapshots', () => {
   test('status card', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('kogda.season', 'off')
+      localStorage.setItem('kogda.hours', 'h24')
+    })
     await page.goto('/?lang=en&date=2026-12-01')
     const card = page.locator('.status-card')
     await expect(card).toBeVisible()
@@ -11,14 +28,45 @@ test.describe('visual snapshots', () => {
     })
   })
 
-  test('december month grid', async ({ page }) => {
-    await page.goto('/?lang=en&date=2026-12-01')
-    await page.getByRole('tab', { name: 'Month' }).click()
-    const grid = page.locator('.month-wrap')
-    await expect(grid).toBeVisible()
+  test('december 2026 month grid', async ({ page }) => {
+    const grid = await prepareCalendar(page, { hours: 'h24', date: '2026-12-01' })
     await expect(grid).toHaveScreenshot('december-grid.png', {
       animations: 'disabled',
       maxDiffPixelRatio: 0.03,
+    })
+  })
+})
+
+test.describe('override months 2027', () => {
+  test('november 2027 desktop 24h shows 20:30 and 19:30', async ({ page }) => {
+    const grid = await prepareCalendar(page, { hours: 'h24', date: '2027-11-15' })
+    await expect(grid).toContainText('20:30–08:30')
+    await expect(grid).toContainText('19:30–07:30')
+    await expect(grid).toHaveScreenshot('nov-2027-overrides-desktop.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.03,
+    })
+  })
+
+  test('december 2027 desktop 24h shows 20:30 overrides', async ({ page }) => {
+    const grid = await prepareCalendar(page, { hours: 'h24', date: '2027-12-15' })
+    await expect(grid).toContainText('20:30–08:30')
+    await expect(grid).toContainText('21:00–09:00')
+    await expect(grid).toHaveScreenshot('dec-2027-overrides-desktop.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.03,
+    })
+  })
+
+  test('november 2027 mobile compact 12h', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const grid = await prepareCalendar(page, { hours: 'h12', date: '2027-11-15' })
+    // compact mobile: 8:30p–8:30a / 7:30p–7:30a
+    await expect(grid).toContainText('8:30p–8:30a')
+    await expect(grid).toContainText('7:30p–7:30a')
+    await expect(grid).toHaveScreenshot('nov-2027-overrides-mobile.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.04,
     })
   })
 })

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Playwright: Nov/Dec 2027 override months (text asserts + screenshots; e2e fails CI on drift)
 - status.json public API v1 (`version`, `current`/`next`, schema + docs); generator respects timeOverrides
 - Schedule validation: JSON Schema + `npm run validate:schedule` in CI (2/2 override coherence, synced JSON copies)
 - Micro-holidays registry: Jan 1 tree, Dec 31 spark; data-driven, easy to extend

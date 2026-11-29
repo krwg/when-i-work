@@ -63,7 +63,7 @@ CI runs `npm run validate:schedule` (schema rules + 2/2 override checks). Schema
 | UI | React 19 + TypeScript, Vite static output |
 | Deploy | GitHub Pages via GitHub Actions |
 | Lint / unit | oxlint, Vitest for shift logic (`npm test`) |
-| Visual | Playwright snapshots (status card + December grid) |
+| Visual | Playwright snapshots (status + Dec 2026 + Nov/Dec 2027 overrides; desktop 24h + mobile 12h) |
 | Offline / PWA | [`manifest.webmanifest`](./public/manifest.webmanifest) + SW shell cache (skips when `prefers-reduced-data`); `.ics` never cached |
 | Social / status API | Versioned [`status.json`](https://krwg.github.io/when-i-work/status.json) (docs: [`docs/status-api.md`](./docs/status-api.md)); OG image + snippet |
 | Calendar feed | [`public/shifts.ics`](./public/shifts.ics) regenerated on every Pages deploy / 6h cron (`REFRESH-INTERVAL` in-file; Pages owns HTTP cache) |
