@@ -1,7 +1,8 @@
-import { TreeMark } from './TreeMark'
+import { HolidayMark } from './HolidayMark'
 import { dowLabels } from '../lib/format'
 import { useIsMobileLayout } from '../hooks/useMediaQuery'
 import { formatHmRange, formatHourTick, shouldCompactHours } from '../lib/hours'
+import { holidayForYmd, holidayTitle } from '../lib/holidays'
 import { useNow } from '../hooks/useNow'
 import type { HourMode, Lang, ScheduleFile, Shift } from '../lib/types'
 import { addDays, dowMon0, hmToRatio, parseYmd, wallParts } from '../lib/time'
@@ -34,7 +35,8 @@ export function DayView({
   const work = Boolean(shift)
   // Overnight tail from yesterday — also on the second night of a 2/2 pair
   const spill = Boolean(prev)
-  const nye = parsed.m === 1 && parsed.d === 1
+  const holiday = holidayForYmd(ymd)
+  const holidayName = holiday ? holidayTitle(holiday, lang) : null
   const mobile = useIsMobileLayout()
   const compact = shouldCompactHours(hourMode, lang, mobile)
   const blocks: { from: string; to: string; kind: 'spill' | 'work' }[] = []
@@ -59,13 +61,13 @@ export function DayView({
 
   return (
     <div className="day-panel">
-      <div className={`day-summary${work || spill ? ' is-work' : ''}${nye ? ' is-nye' : ''}`}>
+      <div className={`day-summary${work || spill ? ' is-work' : ''}${holiday ? ` is-holiday is-holiday-${holiday.mark}` : ''}`}>
         <span className="dow">{dowLabels(lang)[dowMon0(ymd)]}</span>
         <span className="date">
           {d}
-          {nye ? (
-            <span className="nye-mark inline" title="New Year">
-              <TreeMark size={18} />
+          {holiday ? (
+            <span className={`holiday-mark holiday-${holiday.mark} inline`} title={holidayName ?? undefined}>
+              <HolidayMark mark={holiday.mark} size={18} />
             </span>
           ) : null}
         </span>

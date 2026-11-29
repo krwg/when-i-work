@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Micro-holidays registry: Jan 1 tree, Dec 31 spark; data-driven, easy to extend
 - Seasons as a system: Auto + Spring / Summer / Autumn / Winter / Off — light accents, marks, ambient (winter density unchanged)
 - PWA: web manifest, 192/512 icons, standalone display; SW caches shell + status (network-first); install notes in README
 - Live ICS subscription feed at `/shifts.ics` (CI/cron regenerate, Settings copy link; SW does not cache `.ics`)

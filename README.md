@@ -32,6 +32,7 @@ Friends, family and colleagues open a link instead of asking.
 - **Bilingual** — English and Russian
 - **Themes** — light, dark, or follow the system; matching light/dark favicons
 - **Seasons** — Auto (Moscow calendar) or Spring / Summer / Autumn / Winter / Off; light accents + marks (not four full themes)
+- **Micro-holidays** — a couple of calendar dates with character (Jan 1 tree, Dec 31 spark); registry in [`src/lib/holidays.ts`](./src/lib/holidays.ts)
 - **Shareable links** — any state is a URL, e.g. `?lang=ru&date=2026-12-01`
 - **Embed** — `?embed=1` for a compact status card (Notion / README iframes)
 - **ICS subscription** — live feed at [`/shifts.ics`](https://krwg.github.io/when-i-work/shifts.ics) (Settings → copy link); one-shot download still available

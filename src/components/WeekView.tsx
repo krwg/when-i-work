@@ -1,7 +1,8 @@
-import { TreeMark } from './TreeMark'
+import { HolidayMark } from './HolidayMark'
 import { dowLabels } from '../lib/format'
 import { useIsMobileLayout } from '../hooks/useMediaQuery'
 import { formatHmRange, shouldCompactHours } from '../lib/hours'
+import { holidayForYmd, holidayTitle } from '../lib/holidays'
 import type { HourMode, Lang, Shift } from '../lib/types'
 import { addDays, dowMon0, parseYmd, weekDates } from '../lib/time'
 
@@ -39,8 +40,9 @@ export function WeekView({
         const prev = starts.get(addDays(ymd, -1))
         const work = Boolean(shift)
         const spill = Boolean(prev)
-        const { m, d } = parseYmd(ymd)
-        const nye = m === 1 && d === 1
+        const { d } = parseYmd(ymd)
+        const holiday = holidayForYmd(ymd)
+        const holidayName = holiday ? holidayTitle(holiday, lang) : null
         let meta = offLabel
         if (spill && work && shift && prev) {
           meta = `${formatHmRange('00:00', prev.end, hourMode, lang, { compact })} · ${formatHmRange(shift.start, shift.end, hourMode, lang, { compact })}`
@@ -53,7 +55,7 @@ export function WeekView({
           <button
             key={ymd}
             type="button"
-            className={`week-card${work || spill ? ' is-work' : ''}${nye ? ' is-nye' : ''}${ymd === selected ? ' is-selected' : ''}`}
+            className={`week-card${work || spill ? ' is-work' : ''}${holiday ? ` is-holiday is-holiday-${holiday.mark}` : ''}${ymd === selected ? ' is-selected' : ''}`}
             onClick={() => onSelect(ymd)}
           >
             <span className="dow">
@@ -62,9 +64,9 @@ export function WeekView({
             </span>
             <span className="date">
               {d}
-              {nye ? (
-                <span className="nye-mark inline">
-                  <TreeMark size={16} />
+              {holiday ? (
+                <span className={`holiday-mark holiday-${holiday.mark} inline`} title={holidayName ?? undefined}>
+                  <HolidayMark mark={holiday.mark} size={16} />
                 </span>
               ) : null}
             </span>

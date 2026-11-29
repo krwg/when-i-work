@@ -1,16 +1,12 @@
+import { HolidayMark } from './HolidayMark'
 import { SeasonMark } from './SeasonMark'
-import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
 import { useIsMobileLayout } from '../hooks/useMediaQuery'
 import { formatHm, formatHmRange, shouldCompactHours } from '../lib/hours'
+import { holidayForYmd, holidayTitle } from '../lib/holidays'
 import type { ActiveSeason } from '../lib/season'
 import type { HourMode, Lang, Shift } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
-
-function isNewYearDay(ymd: string) {
-  const { m, d } = parseYmd(ymd)
-  return m === 1 && d === 1
-}
 
 export function MonthView({
   year,
@@ -54,13 +50,14 @@ export function MonthView({
           const prev = starts.get(addDays(ymd, -1))
           const work = Boolean(shift)
           const spillOnly = !work && Boolean(prev)
-          const nye = isNewYearDay(ymd)
+          const holiday = holidayForYmd(ymd)
+          const holidayName = holiday ? holidayTitle(holiday, lang) : null
           const classes = [
             'day-cell',
             m !== month ? 'is-outside' : '',
             work ? 'is-work' : '',
             spillOnly ? 'is-spill' : '',
-            nye ? 'is-nye' : '',
+            holiday ? `is-holiday is-holiday-${holiday.mark}` : '',
             ymd === today ? 'is-today' : '',
             ymd === selected ? 'is-selected' : '',
           ]
@@ -78,12 +75,12 @@ export function MonthView({
               className={`${classes} pressable`}
               onClick={() => onSelect(ymd)}
               aria-current={ymd === today ? 'date' : undefined}
-              aria-label={nye ? `${d}, New Year` : undefined}
+              aria-label={holidayName ? `${d}, ${holidayName}` : undefined}
             >
               <span className="day-num">{d}</span>
-              {nye ? (
-                <span className="nye-mark" title="New Year">
-                  <TreeMark size={15} />
+              {holiday ? (
+                <span className={`holiday-mark holiday-${holiday.mark}`} title={holidayName ?? undefined}>
+                  <HolidayMark mark={holiday.mark} size={15} />
                 </span>
               ) : null}
               {work ? (
