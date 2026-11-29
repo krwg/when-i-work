@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import scheduleJson from './data/schedule.json'
-import { AmbientSnow } from './components/AmbientSnow'
+import { AmbientSeason } from './components/AmbientSeason'
 import { Avatar } from './components/Avatar'
 import { DayView } from './components/DayView'
 import { MonthView } from './components/MonthView'
 import { Hint } from './components/Hint'
 import { SettingsMenu } from './components/SettingsMenu'
-import { Snowflake } from './components/Snowflake'
+import { SeasonMark } from './components/SeasonMark'
 import { StatusCard } from './components/StatusCard'
 import { Toolbar } from './components/Toolbar'
 import { WeekView } from './components/WeekView'
@@ -40,7 +40,7 @@ export default function App() {
   const url0 = readUrlState()
   const embed = isEmbedMode()
   const { mode: themeMode, cycle: cycleTheme } = useTheme()
-  const { mode: seasonMode, active: winter, cycle: cycleSeason } = useSeason(cfg.profile.timezone)
+  const { mode: seasonMode, season, cycle: cycleSeason } = useSeason(cfg.profile.timezone)
   const { mode: hourMode, cycle: cycleHours } = useHourFormat()
   const [lang, setLang] = useState<Lang>(() => url0.lang ?? detectLang())
   const [view, setView] = useState<ViewMode>('month')
@@ -201,8 +201,8 @@ export default function App() {
   }, [shifts, tick])
 
   return (
-    <div className={`app${menuOpen ? ' menu-open' : ''}${embed ? ' is-embed' : ''}${winter ? ' is-winter' : ''}`}>
-      {winter && !embed ? <AmbientSnow /> : null}
+    <div className={`app${menuOpen ? ' menu-open' : ''}${embed ? ' is-embed' : ''}${season ? ` is-season is-${season}` : ''}`}>
+      {season && !embed ? <AmbientSeason season={season} /> : null}
       {!embed ? (
         <button
           type="button"
@@ -243,7 +243,7 @@ export default function App() {
             shifts={shifts}
             formatDay={formatDay}
             formatTime={formatTime}
-            winter={winter}
+            season={season}
             labels={{
               now: t('now'),
               working: t('working'),
@@ -289,13 +289,26 @@ export default function App() {
             <section className="side-block side-secondary">
               <h2 className="side-title">
                 {t('legend')}
-                <Hint text={winter ? t('tipWinter') : t('tip')} label={t('tipLabel')} />
+                <Hint
+                  text={
+                    season === 'winter'
+                      ? t('tipWinter')
+                      : season === 'spring'
+                        ? t('tipSpring')
+                        : season === 'summer'
+                          ? t('tipSummer')
+                          : season === 'autumn'
+                            ? t('tipAutumn')
+                            : t('tip')
+                  }
+                  label={t('tipLabel')}
+                />
               </h2>
               <ul className="cal-list">
                 <li>
-                  {winter ? (
+                  {season ? (
                     <span className="dot snow">
-                      <Snowflake size={12} />
+                      <SeasonMark season={season} size={12} />
                     </span>
                   ) : (
                     <span className="dot work" />
@@ -303,9 +316,9 @@ export default function App() {
                   {t('work')}
                 </li>
                 <li>
-                  {winter ? (
+                  {season ? (
                     <span className="dot snow-outline">
-                      <Snowflake size={12} variant="outline" />
+                      <SeasonMark season={season} size={12} variant="outline" />
                     </span>
                   ) : (
                     <span className="dot spill" />
@@ -336,6 +349,9 @@ export default function App() {
                   themeDark: t('themeDark'),
                   season: t('season'),
                   seasonAuto: t('seasonAuto'),
+                  seasonSpring: t('seasonSpring'),
+                  seasonSummer: t('seasonSummer'),
+                  seasonAutumn: t('seasonAutumn'),
                   seasonWinter: t('seasonWinter'),
                   seasonOff: t('seasonOff'),
                   hours: t('hours'),
@@ -404,7 +420,7 @@ export default function App() {
               today={today}
               selected={selected}
               starts={starts}
-              winter={winter}
+              season={season}
               hourMode={hourMode}
               onSelect={(ymd) => {
                 setSelected(ymd)

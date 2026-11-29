@@ -49,7 +49,7 @@ html[data-theme='dark'] {
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
 }
 
-/* Winter season: cooler ice palette on top of light/dark */
+/* Seasonal accents on top of light/dark — not four full themes */
 html[data-season='winter'] {
   --work: #3aa8c5;
   --work-deep: #1f7f9a;
@@ -76,6 +76,70 @@ html[data-theme='light'][data-season='winter'] {
   --work: #2a8fad;
   --work-deep: #1b6f8a;
   --work-soft: rgba(42, 143, 173, 0.16);
+}
+
+html[data-season='spring'] {
+  --work: #3d9b6e;
+  --work-deep: #2a7a54;
+  --work-soft: rgba(61, 155, 110, 0.18);
+  --blue: #6bbf8a;
+  --blue-soft: rgba(107, 191, 138, 0.16);
+}
+
+html[data-theme='light'][data-season='spring'] {
+  --bg: #f5faf6;
+  --bg-muted: #e8f2eb;
+  --sidebar: #eef6f0;
+}
+
+html[data-theme='dark'][data-season='spring'] {
+  --work: #6ecf9a;
+  --work-deep: #3d9b6e;
+  --work-soft: rgba(110, 207, 154, 0.2);
+}
+
+html[data-season='summer'] {
+  --work: #d4a017;
+  --work-deep: #b8840f;
+  --work-soft: rgba(212, 160, 23, 0.18);
+  --blue: #e8c547;
+  --blue-soft: rgba(232, 197, 71, 0.16);
+}
+
+html[data-theme='light'][data-season='summer'] {
+  --bg: #fffbf2;
+  --bg-muted: #f5eedc;
+  --sidebar: #faf6ea;
+}
+
+html[data-theme='dark'][data-season='summer'] {
+  --work: #e8c547;
+  --work-deep: #d4a017;
+  --work-soft: rgba(232, 197, 71, 0.2);
+  --bg: #0c0a06;
+  --sidebar: #16120a;
+}
+
+html[data-season='autumn'] {
+  --work: #c45c2a;
+  --work-deep: #9a4520;
+  --work-soft: rgba(196, 92, 42, 0.18);
+  --blue: #e0894f;
+  --blue-soft: rgba(224, 137, 79, 0.16);
+}
+
+html[data-theme='light'][data-season='autumn'] {
+  --bg: #fbf6f1;
+  --bg-muted: #f0e6dc;
+  --sidebar: #f7efe7;
+}
+
+html[data-theme='dark'][data-season='autumn'] {
+  --work: #e0894f;
+  --work-deep: #c45c2a;
+  --work-soft: rgba(224, 137, 79, 0.2);
+  --bg: #0c0806;
+  --sidebar: #16100c;
 }
 
 * { box-sizing: border-box; }
@@ -117,13 +181,14 @@ a { color: inherit; }
   min-height: 100vh;
 }
 
-.app.is-winter .sidebar {
+.app.is-season .sidebar {
   background:
     radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--work) 12%, transparent), transparent 55%),
     var(--sidebar);
 }
 
 /* Portal layer: above page content, below menu/fab/sidebar (z 35–50). */
+.ambient-season,
 .ambient-snow {
   position: fixed;
   inset: 0;
@@ -133,6 +198,7 @@ a { color: inherit; }
   contain: layout paint;
 }
 
+.ambient-season .flake,
 .ambient-snow .flake {
   position: absolute;
   top: -16px;
@@ -144,19 +210,30 @@ a { color: inherit; }
   animation: snow-fall var(--dur, 12s) linear var(--delay, 0s) infinite;
   will-change: transform, opacity;
   filter: drop-shadow(0 0 2px rgba(200, 230, 255, 0.55));
-  /* Quieter over saturated teal panels, still readable on black */
   mix-blend-mode: screen;
 }
 
+.ambient-season .flake svg,
 .ambient-snow .flake svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
+html[data-theme='light'] .ambient-season .flake,
 html[data-theme='light'] .ambient-snow .flake {
   color: color-mix(in srgb, var(--work, #2a8fad) 70%, #1a3a4a);
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
+  mix-blend-mode: multiply;
+}
+
+.ambient-spring .flake { color: #b8e0c8; filter: drop-shadow(0 0 2px rgba(100, 180, 120, 0.4)); }
+.ambient-summer .flake { color: #ffe9a8; filter: drop-shadow(0 0 2px rgba(220, 180, 60, 0.45)); }
+.ambient-autumn .flake { color: #f0b890; filter: drop-shadow(0 0 2px rgba(200, 100, 50, 0.4)); }
+
+html[data-theme='light'] .ambient-spring .flake,
+html[data-theme='light'] .ambient-summer .flake,
+html[data-theme='light'] .ambient-autumn .flake {
   mix-blend-mode: multiply;
 }
 
@@ -930,22 +1007,35 @@ html[data-theme='dark'] .nye-mark {
   margin-top: 2px;
 }
 
-.snowflake {
+.snowflake,
+.season-mark {
   display: block;
 }
 
-html[data-season='winter'] .day-cell.is-work {
+html[data-season='winter'] .day-cell.is-work,
+html[data-season='spring'] .day-cell.is-work,
+html[data-season='summer'] .day-cell.is-work,
+html[data-season='autumn'] .day-cell.is-work {
   background:
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--work) 18%, transparent), transparent 60%),
     color-mix(in srgb, var(--work-soft) 45%, var(--bg));
 }
 
-html[data-season='winter'] .day-cell.is-spill {
+html[data-season='winter'] .day-cell.is-spill,
+html[data-season='spring'] .day-cell.is-spill,
+html[data-season='summer'] .day-cell.is-spill,
+html[data-season='autumn'] .day-cell.is-spill {
   box-shadow: inset 0 3px 0 0 color-mix(in srgb, var(--work) 70%, transparent);
 }
 
 html[data-season='winter'] .week-card.is-work,
-html[data-season='winter'] .day-summary.is-work {
+html[data-season='winter'] .day-summary.is-work,
+html[data-season='spring'] .week-card.is-work,
+html[data-season='spring'] .day-summary.is-work,
+html[data-season='summer'] .week-card.is-work,
+html[data-season='summer'] .day-summary.is-work,
+html[data-season='autumn'] .week-card.is-work,
+html[data-season='autumn'] .day-summary.is-work {
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--work) 55%, #0b2a35), color-mix(in srgb, var(--work-deep) 80%, #061820));
 }
@@ -966,12 +1056,13 @@ html[data-season='winter'] .day-summary.is-work {
   opacity: 0.65;
 }
 
-.status-card.is-winter.state-on {
+.status-card.is-season.state-on {
   background:
     radial-gradient(100% 80% at 0% 100%, color-mix(in srgb, var(--work) 18%, transparent), transparent 50%),
     linear-gradient(165deg, color-mix(in srgb, var(--work-soft) 50%, var(--surface)), var(--surface) 78%);
 }
 
+.status-motes,
 .status-snow {
   position: absolute;
   inset: 0;
@@ -979,6 +1070,7 @@ html[data-season='winter'] .day-summary.is-work {
   pointer-events: none;
 }
 
+.status-motes i,
 .status-snow i {
   position: absolute;
   top: -8px;
@@ -990,11 +1082,17 @@ html[data-season='winter'] .day-summary.is-work {
   animation: status-flake 7s linear infinite;
 }
 
+.status-motes i:nth-child(1),
 .status-snow i:nth-child(1) { left: 12%; animation-duration: 6.2s; animation-delay: -1s; }
+.status-motes i:nth-child(2),
 .status-snow i:nth-child(2) { left: 28%; animation-duration: 7.4s; animation-delay: -2.2s; width: 2px; height: 2px; }
+.status-motes i:nth-child(3),
 .status-snow i:nth-child(3) { left: 46%; animation-duration: 5.8s; animation-delay: -0.4s; }
+.status-motes i:nth-child(4),
 .status-snow i:nth-child(4) { left: 61%; animation-duration: 8.1s; animation-delay: -3.1s; width: 4px; height: 4px; opacity: 0.35; }
+.status-motes i:nth-child(5),
 .status-snow i:nth-child(5) { left: 74%; animation-duration: 6.6s; animation-delay: -1.7s; }
+.status-motes i:nth-child(6),
 .status-snow i:nth-child(6) { left: 88%; animation-duration: 7.8s; animation-delay: -4s; width: 2px; height: 2px; }
 
 @keyframes status-flake {
@@ -1263,8 +1361,9 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
     font-size: 9px;
   }
 
-  /* Phones: keep snowfall visible, trim a few flakes for GPU */
-  .ambient-snow .flake:nth-child(n + 18) { display: none; }
+  /* Phones: keep particles visible, trim dense winter field for GPU */
+  .ambient-snow .flake:nth-child(n + 18),
+  .ambient-winter .flake:nth-child(n + 18) { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -1302,7 +1401,9 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
   .status-fill-orb,
   .status-fill-sheen,
   .status-snow i,
+  .status-motes i,
   .ambient-snow .flake,
+  .ambient-season .flake,
   .avatar-skeleton,
   .pressable {
     animation: none !important;
@@ -1310,7 +1411,8 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
   }
 
   .pressable:active { transform: none; }
-  .ambient-snow { display: none; }
+  .ambient-snow,
+  .ambient-season { display: none; }
 }
 
 @media (prefers-reduced-data: reduce) {
@@ -1319,6 +1421,9 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
   .status-fill-orb,
   .status-fill-sheen,
   .status-snow i,
-  .ambient-snow .flake { animation: none; }
-  .ambient-snow { display: none; }
+  .status-motes i,
+  .ambient-snow .flake,
+  .ambient-season .flake { animation: none; }
+  .ambient-snow,
+  .ambient-season { display: none; }
 }

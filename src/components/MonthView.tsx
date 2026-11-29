@@ -1,11 +1,11 @@
-import { Snowflake } from './Snowflake'
+import { SeasonMark } from './SeasonMark'
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
 import { useIsMobileLayout } from '../hooks/useMediaQuery'
 import { formatHm, formatHmRange, shouldCompactHours } from '../lib/hours'
-import type { HourMode, Lang } from '../lib/types'
+import type { ActiveSeason } from '../lib/season'
+import type { HourMode, Lang, Shift } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
-import type { Shift } from '../lib/types'
 
 function isNewYearDay(ymd: string) {
   const { m, d } = parseYmd(ymd)
@@ -20,7 +20,7 @@ export function MonthView({
   today,
   selected,
   starts,
-  winter,
+  season,
   hourMode,
   onSelect,
 }: {
@@ -31,7 +31,7 @@ export function MonthView({
   today: string
   selected: string
   starts: Map<string, Shift>
-  winter: boolean
+  season: ActiveSeason | null
   hourMode: HourMode
   onSelect: (ymd: string) => void
 }) {
@@ -87,17 +87,17 @@ export function MonthView({
                 </span>
               ) : null}
               {work ? (
-                winter ? (
+                season ? (
                   <span className="work-mark">
-                    <Snowflake size={13} variant="solid" />
+                    <SeasonMark season={season} size={13} variant="solid" />
                   </span>
                 ) : (
                   <span className="work-pill" aria-hidden />
                 )
               ) : null}
-              {spillOnly && winter ? (
+              {spillOnly && season ? (
                 <span className="work-mark is-spill-mark">
-                  <Snowflake size={11} variant="outline" />
+                  <SeasonMark season={season} size={11} variant="outline" />
                 </span>
               ) : null}
               {meta ? <span className="cell-meta">{meta}</span> : null}

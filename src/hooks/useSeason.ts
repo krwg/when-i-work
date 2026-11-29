@@ -1,32 +1,38 @@
 import { useEffect, useState } from 'react'
-import type { SeasonMode } from '../lib/types'
+import {
+  calendarSeason,
+  isSeasonMode,
+  monthInZone,
+  nextSeasonMode,
+  resolveSeason,
+  type SeasonMode,
+} from '../lib/season'
 
-/** Nov–Feb in the given IANA zone counts as winter for Auto (Moscow winters start early). */
+export type { ActiveSeason, SeasonMode } from '../lib/season'
+export { calendarSeason } from '../lib/season'
+
 export function isWinterMonth(nowMs = Date.now(), timeZone = 'Europe/Moscow') {
-  const month = Number(
-    new Intl.DateTimeFormat('en-CA', { timeZone, month: 'numeric' }).format(new Date(nowMs)),
-  )
-  return month === 11 || month === 12 || month === 1 || month === 2
+  return calendarSeason(monthInZone(nowMs, timeZone)) === 'winter'
 }
 
 function detect(): SeasonMode {
   const saved = localStorage.getItem('kogda.season')
-  if (saved === 'auto' || saved === 'winter' || saved === 'off') return saved
+  if (isSeasonMode(saved)) return saved
   return 'auto'
 }
 
 export function useSeason(timeZone = 'Europe/Moscow') {
   const [mode, setMode] = useState<SeasonMode>(detect)
-  const active = mode === 'winter' || (mode === 'auto' && isWinterMonth(Date.now(), timeZone))
+  const season = resolveSeason(mode, Date.now(), timeZone)
 
   useEffect(() => {
-    document.documentElement.dataset.season = active ? 'winter' : 'none'
+    document.documentElement.dataset.season = season ?? 'none'
     localStorage.setItem('kogda.season', mode)
-  }, [mode, active])
+  }, [mode, season])
 
   function cycle() {
-    setMode((m) => (m === 'auto' ? 'winter' : m === 'winter' ? 'off' : 'auto'))
+    setMode((m) => nextSeasonMode(m))
   }
 
-  return { mode, active, setMode, cycle }
+  return { mode, season, setMode, cycle }
 }

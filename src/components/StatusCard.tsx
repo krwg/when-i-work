@@ -2,13 +2,14 @@ import { memo } from 'react'
 import { Hint } from './Hint'
 import { useNow } from '../hooks/useNow'
 import { computeStatus, formatMs } from '../lib/schedule'
+import type { ActiveSeason } from '../lib/season'
 import type { Shift } from '../lib/types'
 
 type Props = {
   shifts: Shift[]
   formatDay: (ymd: string) => string
   formatTime?: (hm: string) => string
-  winter?: boolean
+  season?: ActiveSeason | null
   labels: {
     now: string
     working: string
@@ -20,7 +21,7 @@ type Props = {
   }
 }
 
-export const StatusCard = memo(function StatusCard({ shifts, formatDay, formatTime, winter, labels }: Props) {
+export const StatusCard = memo(function StatusCard({ shifts, formatDay, formatTime, season, labels }: Props) {
   const now = useNow(48)
   const status = computeStatus(
     shifts,
@@ -35,10 +36,11 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, formatTi
   )
   const title = status.titleKey === 'working' ? labels.working : labels.notWorking
   const pct = status.progress == null ? 0 : Math.max(0.04, Math.min(1, status.progress))
+  const seasonClass = season ? ` is-season is-${season}` : ''
 
   return (
     <section
-      className={`status-card state-${status.state}${winter ? ' is-winter' : ''}`}
+      className={`status-card state-${status.state}${seasonClass}`}
       aria-live="polite"
       aria-atomic="true"
     >
@@ -49,8 +51,8 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, formatTi
           <span className="status-fill-orb o2" />
           <span className="status-fill-orb o3" />
           <span className="status-fill-sheen" />
-          {winter ? (
-            <span className="status-snow">
+          {season ? (
+            <span className={`status-motes status-${season}`}>
               <i /><i /><i /><i /><i /><i />
             </span>
           ) : null}

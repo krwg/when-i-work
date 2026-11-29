@@ -1,6 +1,7 @@
 export type Lang = 'en' | 'ru'
 export type ThemeMode = 'auto' | 'light' | 'dark'
-export type SeasonMode = 'auto' | 'winter' | 'off'
+export type { SeasonMode, ActiveSeason } from './season'
+
 export type HourMode = 'auto' | 'h12' | 'h24'
 export type ViewMode = 'month' | 'week' | 'day'
 
