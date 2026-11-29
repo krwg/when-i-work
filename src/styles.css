@@ -123,53 +123,54 @@ a { color: inherit; }
     var(--sidebar);
 }
 
+/* Portal layer: above page content, below menu/fab/sidebar (z 35–50). */
 .ambient-snow {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 20;
   pointer-events: none;
   overflow: hidden;
+  contain: layout paint;
 }
 
 .ambient-snow .flake {
   position: absolute;
-  top: -12px;
-  width: 3px;
-  height: 3px;
+  top: -8px;
+  left: var(--left, 50%);
+  width: var(--size, 3px);
+  height: var(--size, 3px);
   border-radius: 50%;
-  background: color-mix(in srgb, #fff 78%, var(--work));
-  opacity: 0.35;
-  animation: snow-fall linear infinite;
+  background: color-mix(in srgb, #fff 82%, var(--work, #6ec9e0));
+  box-shadow: 0 0 4px color-mix(in srgb, #fff 35%, transparent);
+  opacity: 0;
+  animation: snow-fall var(--dur, 18s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
 }
 
 html[data-theme='light'] .ambient-snow .flake {
-  background: color-mix(in srgb, var(--work) 45%, #fff);
-  opacity: 0.4;
+  background: color-mix(in srgb, var(--work, #2a8fad) 40%, #fff);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--work) 25%, transparent);
 }
 
-.ambient-snow .f1 { left: 4%; animation-duration: 18s; animation-delay: -2s; width: 2px; height: 2px; }
-.ambient-snow .f2 { left: 11%; animation-duration: 22s; animation-delay: -7s; }
-.ambient-snow .f3 { left: 18%; animation-duration: 16s; animation-delay: -4s; width: 4px; height: 4px; opacity: 0.22; }
-.ambient-snow .f4 { left: 27%; animation-duration: 24s; animation-delay: -11s; }
-.ambient-snow .f5 { left: 35%; animation-duration: 19s; animation-delay: -1s; width: 2px; height: 2px; }
-.ambient-snow .f6 { left: 42%; animation-duration: 21s; animation-delay: -9s; }
-.ambient-snow .f7 { left: 51%; animation-duration: 17s; animation-delay: -5s; width: 3px; height: 3px; }
-.ambient-snow .f8 { left: 58%; animation-duration: 25s; animation-delay: -13s; }
-.ambient-snow .f9 { left: 66%; animation-duration: 20s; animation-delay: -3s; width: 2px; height: 2px; }
-.ambient-snow .f10 { left: 72%; animation-duration: 23s; animation-delay: -8s; }
-.ambient-snow .f11 { left: 79%; animation-duration: 18s; animation-delay: -6s; width: 4px; height: 4px; opacity: 0.2; }
-.ambient-snow .f12 { left: 85%; animation-duration: 26s; animation-delay: -14s; }
-.ambient-snow .f13 { left: 91%; animation-duration: 19s; animation-delay: -2.5s; }
-.ambient-snow .f14 { left: 8%; animation-duration: 27s; animation-delay: -16s; width: 2px; height: 2px; }
-.ambient-snow .f15 { left: 47%; animation-duration: 15s; animation-delay: -0.5s; opacity: 0.25; }
-.ambient-snow .f16 { left: 63%; animation-duration: 28s; animation-delay: -18s; }
-.ambient-snow .f17 { left: 33%; animation-duration: 21s; animation-delay: -10s; width: 3px; height: 3px; }
-.ambient-snow .f18 { left: 96%; animation-duration: 17s; animation-delay: -4.5s; }
-
 @keyframes snow-fall {
-  0% { transform: translate3d(0, -4vh, 0); opacity: 0; }
-  8% { opacity: 0.4; }
-  100% { transform: translate3d(18px, 105vh, 0); opacity: 0; }
+  0% {
+    transform: translate3d(0, -2vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--op, 0.35);
+  }
+  45% {
+    transform: translate3d(var(--drift, 12px), 48vh, 0);
+    opacity: var(--op, 0.35);
+  }
+  85% {
+    opacity: calc(var(--op, 0.35) * 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 12px) * 1.35), 108vh, 0);
+    opacity: 0;
+  }
 }
 
 .menu-toggle,
@@ -1153,8 +1154,8 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
 
   .week-grid { grid-template-columns: 1fr; }
 
-  /* Lighter snowfall on phones — keep drawer/menu stacking intact */
-  .ambient-snow .flake:nth-child(n + 9) { display: none; }
+  /* Fewer flakes on phones; keep animation, cut GPU load */
+  .ambient-snow .flake:nth-child(n + 10) { display: none; }
 }
 
 @media (max-width: 640px) {
