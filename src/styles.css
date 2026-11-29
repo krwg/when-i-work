@@ -131,44 +131,56 @@ a { color: inherit; }
   pointer-events: none;
   overflow: hidden;
   contain: layout paint;
+  /* Soften flakes over opaque cards / calendar cells */
+  mix-blend-mode: soft-light;
+}
+
+html[data-theme='light'] .ambient-snow {
+  mix-blend-mode: multiply;
+  opacity: 0.85;
 }
 
 .ambient-snow .flake {
   position: absolute;
-  top: -8px;
+  top: -12px;
   left: var(--left, 50%);
-  width: var(--size, 3px);
-  height: var(--size, 3px);
-  border-radius: 50%;
-  background: color-mix(in srgb, #fff 82%, var(--work, #6ec9e0));
-  box-shadow: 0 0 4px color-mix(in srgb, #fff 35%, transparent);
+  width: var(--size, 7px);
+  height: var(--size, 7px);
+  color: color-mix(in srgb, #fff 88%, var(--work, #6ec9e0));
   opacity: 0;
-  animation: snow-fall var(--dur, 18s) linear var(--delay, 0s) infinite;
+  animation: snow-fall var(--dur, 16s) linear var(--delay, 0s) infinite;
   will-change: transform, opacity;
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, #fff 40%, transparent));
+}
+
+.ambient-snow .flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 html[data-theme='light'] .ambient-snow .flake {
-  background: color-mix(in srgb, var(--work, #2a8fad) 40%, #fff);
-  box-shadow: 0 0 3px color-mix(in srgb, var(--work) 25%, transparent);
+  color: color-mix(in srgb, var(--work, #2a8fad) 55%, #5a7a8a);
+  filter: none;
 }
 
 @keyframes snow-fall {
   0% {
-    transform: translate3d(0, -2vh, 0);
+    transform: translate3d(0, -3vh, 0) rotate(0deg);
     opacity: 0;
   }
-  8% {
+  6% {
     opacity: var(--op, 0.35);
   }
-  45% {
-    transform: translate3d(var(--drift, 12px), 48vh, 0);
-    opacity: var(--op, 0.35);
+  48% {
+    transform: translate3d(var(--drift, 14px), 50vh, 0) rotate(var(--spin, 40deg));
+    opacity: calc(var(--op, 0.35) * 0.75);
   }
-  85% {
-    opacity: calc(var(--op, 0.35) * 0.85);
+  88% {
+    opacity: calc(var(--op, 0.35) * 0.45);
   }
   100% {
-    transform: translate3d(calc(var(--drift, 12px) * 1.35), 108vh, 0);
+    transform: translate3d(calc(var(--drift, 14px) * 1.4), 110vh, 0) rotate(calc(var(--spin, 40deg) * 1.6));
     opacity: 0;
   }
 }
@@ -1154,8 +1166,9 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
 
   .week-grid { grid-template-columns: 1fr; }
 
-  /* Fewer flakes on phones; keep animation, cut GPU load */
-  .ambient-snow .flake:nth-child(n + 10) { display: none; }
+  /* Phones: still denser than before, but capped for GPU */
+  .ambient-snow .flake:nth-child(n + 14) { display: none; }
+  .ambient-snow { mix-blend-mode: soft-light; opacity: 0.9; }
 }
 
 @media (max-width: 640px) {
