@@ -30,8 +30,21 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Visual snapshots
+        id: e2e
         continue-on-error: true
+        run: |
+          if [ -d e2e/visual.spec.ts-snapshots ]; then
+            npx playwright test
+          else
+            npx playwright test --update-snapshots
+            echo "baselines_missing=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.e2e.outputs.baselines_missing == '1'
+        with:
+          name: e2e-snapshots
+          path: e2e/**/*-snapshots/**
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
