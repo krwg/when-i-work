@@ -1,10 +1,25 @@
 {
-  "generatedAt": "2026-11-29T01:31:39.337Z",
+  "version": 1,
+  "generatedAt": "2026-11-29T04:28:26.702Z",
   "timezone": "Europe/Moscow",
+  "timezoneLabel": "GMT+3 (Europe/Moscow)",
   "today": "2026-11-29",
   "state": "working",
   "title": "Working until 09:00",
   "description": "Working until 09:00 (GMT+3 (Europe/Moscow)).",
   "ogTitle": "Working until 09:00, When I work",
-  "ogDescription": "Working until 09:00 (GMT+3 (Europe/Moscow))."
+  "ogDescription": "Working until 09:00 (GMT+3 (Europe/Moscow)).",
+  "current": {
+    "date": "2026-11-28",
+    "start": "21:00",
+    "end": "09:00"
+  },
+  "next": {
+    "date": "2026-12-01",
+    "start": "21:00",
+    "end": "09:00"
+  },
+  "url": "https://krwg.github.io/when-i-work/",
+  "statusUrl": "https://krwg.github.io/when-i-work/status.json",
+  "refreshHintHours": 6
 }

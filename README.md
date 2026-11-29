@@ -65,8 +65,16 @@ CI runs `npm run validate:schedule` (schema rules + 2/2 override checks). Schema
 | Lint / unit | oxlint, Vitest for shift logic (`npm test`) |
 | Visual | Playwright snapshots (status card + December grid) |
 | Offline / PWA | [`manifest.webmanifest`](./public/manifest.webmanifest) + SW shell cache (skips when `prefers-reduced-data`); `.ics` never cached |
-| Social | Open Graph image + CI-generated [`public/status.json`](./public/status.json) snippet |
+| Social / status API | Versioned [`status.json`](https://krwg.github.io/when-i-work/status.json) (docs: [`docs/status-api.md`](./docs/status-api.md)); OG image + snippet |
 | Calendar feed | [`public/shifts.ics`](./public/shifts.ics) regenerated on every Pages deploy / 6h cron (`REFRESH-INTERVAL` in-file; Pages owns HTTP cache) |
+
+### Status API (widgets)
+
+```bash
+curl -sS https://krwg.github.io/when-i-work/status.json
+```
+
+Stable `version` field (currently `1`). Regenerated on deploy / ~6h cron — not a live clock. Full field list and embed example: [docs/status-api.md](./docs/status-api.md).
 
 Architecture notes worth knowing:
 

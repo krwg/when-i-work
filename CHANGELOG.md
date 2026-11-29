@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- status.json public API v1 (`version`, `current`/`next`, schema + docs); generator respects timeOverrides
 - Schedule validation: JSON Schema + `npm run validate:schedule` in CI (2/2 override coherence, synced JSON copies)
 - Micro-holidays registry: Jan 1 tree, Dec 31 spark; data-driven, easy to extend
 - Seasons as a system: Auto + Spring / Summer / Autumn / Winter / Off — light accents, marks, ambient (winter density unchanged)

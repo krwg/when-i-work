@@ -64,8 +64,16 @@ CI: `npm run validate:schedule` (схема + проверки 2/2). Схема:
 | Линт / unit | oxlint, Vitest (`npm test`) |
 | Visual | Playwright-снимки (статус + сетка декабря) |
 | Offline / PWA | [`manifest.webmanifest`](./public/manifest.webmanifest) + SW (не ставится при `prefers-reduced-data`); `.ics` не кэшируется |
-| Social | OG-картинка + CI-сниппет [`public/status.json`](./public/status.json) |
+| Social / status API | Версионированный [`status.json`](https://krwg.github.io/when-i-work/status.json) (дока: [`docs/status-api.md`](./docs/status-api.md)); OG |
 | Календарь | [`public/shifts.ics`](./public/shifts.ics) на каждый деплой / cron ~6ч (`REFRESH-INTERVAL` в файле; HTTP-кэш задаёт Pages) |
+
+### Status API (виджеты)
+
+```bash
+curl -sS https://krwg.github.io/when-i-work/status.json
+```
+
+Поле `version` (сейчас `1`) — контракт для ботов/Discord/Telegram. Обновляется на деплое / cron ~6ч, это не живой таймер. Поля и iframe: [docs/status-api.md](./docs/status-api.md).
 
 - `StatusCard` крутит свой таймер (`useNow`), остальной UI не дёргается каждый кадр.
 - Движок смен: [`src/lib/schedule.ts`](./src/lib/schedule.ts).
