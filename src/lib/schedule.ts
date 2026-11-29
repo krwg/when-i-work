@@ -45,11 +45,14 @@ export function computeStatus(
 ): StatusSnapshot {
   const current = activeShift(shifts, nowMs)
   if (current) {
+    const total = Math.max(1, current.endMs - current.startMs)
+    const remainMs = Math.max(0, current.endMs - nowMs)
     return {
       state: 'on',
       titleKey: 'working',
-      remainMs: current.endMs - nowMs,
-      sub: `${copy.untilEnd} · ${current.start}→${current.end} (${formatDay(current.date)})`,
+      remainMs,
+      progress: Math.min(1, remainMs / total),
+      hint: `${copy.untilEnd} · ${current.start}→${current.end} (${formatDay(current.date)})`,
     }
   }
   const next = nextShift(shifts, nowMs)
@@ -58,14 +61,16 @@ export function computeStatus(
       state: 'off',
       titleKey: 'notWorking',
       remainMs: next.startMs - nowMs,
-      sub: `${copy.untilNext} · ${formatDay(next.date)} ${next.start}`,
+      progress: null,
+      hint: `${copy.untilNext} · ${formatDay(next.date)} ${next.start}`,
     }
   }
   return {
     state: 'off',
     titleKey: 'notWorking',
     remainMs: 0,
-    sub: copy.noShift,
+    progress: null,
+    hint: copy.noShift,
   }
 }
 

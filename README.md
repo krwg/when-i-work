@@ -38,6 +38,17 @@ Local Windows note: WDAC may block Vite/Rollup native binaries. **Production bui
 
 All rights reserved — see [LICENSE](./LICENSE). Viewing the public schedule is fine; copying this project as a starter/template is not.
 
+## Community health
+
+| File | Purpose |
+|------|---------|
+| [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md) | Conduct |
+| [CONTRIBUTING.md](.github/CONTRIBUTING.md) | How to report / discuss |
+| [SECURITY.md](.github/SECURITY.md) | Vulnerability reporting |
+| [SUPPORT.md](.github/SUPPORT.md) | Where to get help |
+| [ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE) | Bug + feature forms |
+| [PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) | PR checklist |
+
 ## Release
 
-See [CHANGELOG.md](./CHANGELOG.md). Tags use bracket form, e.g. `[1.0.0]`.
+See [CHANGELOG.md](./CHANGELOG.md). Tags use bracket form in messages, e.g. `[1.0.0]` (git tag name: `1.0.0`).

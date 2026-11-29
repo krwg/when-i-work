@@ -1,0 +1,33 @@
+name: Feature request
+description: Idea that helps guests understand the schedule faster
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repo is a personal calendar (see LICENSE). Ideas should help **guests** reading the public page.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is confusing or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change for the guest?
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: How important is this for you?
+      options:
+        - Nice to have
+        - Would use often
+        - Blocking misunderstanding of the schedule
+    validations:
+      required: true

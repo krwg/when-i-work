@@ -41,5 +41,7 @@ export type StatusSnapshot = {
   state: 'on' | 'off'
   titleKey: 'working' | 'notWorking'
   remainMs: number
-  sub: string
+  /** Remaining / total for on-shift battery bar; null when off. */
+  progress: number | null
+  hint: string
 }

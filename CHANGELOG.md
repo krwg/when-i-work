@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1] — 2026-11-29
+
+- GitHub community health: Code of Conduct, Contributing, Security, Support, issue/PR templates
+- Status tip + schedule tip behind `?` (hover / tap)
+- Settings dropdown (language / theme / copy link)
+- Remaining-shift battery bar on **Working**
+- Mobile menu label vertically centered; privacy line removed
+
 ## [1.0.0] — 2026-11-29
 
 What a guest sees:

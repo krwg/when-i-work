@@ -3,6 +3,8 @@ import scheduleJson from './data/schedule.json'
 import { Avatar } from './components/Avatar'
 import { DayView } from './components/DayView'
 import { MonthView } from './components/MonthView'
+import { Hint } from './components/Hint'
+import { SettingsMenu } from './components/SettingsMenu'
 import { StatusCard } from './components/StatusCard'
 import { Toolbar } from './components/Toolbar'
 import { WeekView } from './components/WeekView'
@@ -189,6 +191,7 @@ export default function App() {
               untilEnd: t('untilEnd'),
               untilNext: t('untilNext'),
               noShift: t('noShift'),
+              statusHint: t('statusHint'),
             }}
           />
         </div>
@@ -223,7 +226,10 @@ export default function App() {
         </section>
 
         <section className="side-block side-secondary">
-          <h2 className="side-title">{t('legend')}</h2>
+          <h2 className="side-title">
+            {t('legend')}
+            <Hint text={t('tip')} label={t('tipLabel')} />
+          </h2>
           <ul className="cal-list">
             <li>
               <span className="dot work" />
@@ -238,32 +244,37 @@ export default function App() {
               {t('off')}
             </li>
           </ul>
-          <p className="tip">{t('tip')}</p>
         </section>
 
-        <div className="side-controls">
-          <button type="button" className="chip" onClick={() => setLangAndUrl(lang === 'ru' ? 'en' : 'ru')}>
-            {lang.toUpperCase()}
-          </button>
-          <button type="button" className="chip" onClick={cycleTheme}>
-            {themeMode === 'auto' ? t('themeAuto') : themeMode === 'light' ? t('themeLight') : t('themeDark')}
-          </button>
-          <button type="button" className="chip" onClick={copyLink}>
-            {copied ? t('copied') : t('copyLink')}
-          </button>
+        <div className="sidebar-foot">
+          <SettingsMenu
+            lang={lang}
+            themeMode={themeMode}
+            copied={copied}
+            labels={{
+              settings: t('settings'),
+              language: t('language'),
+              theme: t('theme'),
+              themeAuto: t('themeAuto'),
+              themeLight: t('themeLight'),
+              themeDark: t('themeDark'),
+              copyLink: t('copyLink'),
+              copied: t('copied'),
+            }}
+            onLang={setLangAndUrl}
+            onTheme={cycleTheme}
+            onCopy={copyLink}
+          />
+          <p className="tz-note">
+            {cfg.profile.timezoneLabel}
+            {!online ? (
+              <>
+                <br />
+                {t('offline')}
+              </>
+            ) : null}
+          </p>
         </div>
-
-        <p className="tz-note">
-          {cfg.profile.timezoneLabel}
-          <br />
-          <span className="privacy">{t('privacy')}</span>
-          {!online ? (
-            <>
-              <br />
-              {t('offline')}
-            </>
-          ) : null}
-        </p>
       </aside>
 
       {menuOpen ? (

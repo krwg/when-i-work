@@ -1,0 +1,66 @@
+name: Bug report
+description: Something is wrong on the live schedule site
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. This is a personal calendar — please keep reports focused and free of private data.
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: Page where it happened
+      placeholder: https://krwg.github.io/when-i-work/?lang=ru&date=2026-11-29
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Status / countdown
+        - Month view
+        - Week view
+        - Day view
+        - Language / theme
+        - Mobile layout
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Browser + OS (and phone model if mobile)
+      placeholder: Safari 18 / iOS 18
+    validations:
+      required: true
+  - type: textarea
+    id: extras
+    attributes:
+      label: Screenshots / notes
+      description: Optional. No secrets.
