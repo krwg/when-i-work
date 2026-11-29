@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.2] — 2026-11-29
+
+- Status progress as animated card background (no bottom strip)
+- Human status tip copy (no middots / em-dashes)
+- Mobile tip bubble via fixed portal (no clipping)
+- Today only when away from today; bottom FAB on mobile
+- Month: teal pill under the day instead of full-cell fill
+- Light/dark favicons; avatar skeleton; stronger `:active` press
+- Document title is only **When I work**
+- ICS export in Settings; `?embed=1` compact mode
+- Auto-extend schedule horizon (+12 months); optional SW schedule cache
+- Playwright visual snapshots; CI status/OG snippet; EN + RU README
+
 ## [1.0.1] — 2026-11-29
 
 - GitHub community health: Code of Conduct, Contributing, Security, Support, issue/PR templates

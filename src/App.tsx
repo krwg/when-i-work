@@ -12,15 +12,27 @@ import { useTheme } from './hooks/useTheme'
 import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
 import { detectLang, I18N, type I18nKey } from './lib/i18n'
 import { githubProfileUrl } from './lib/github'
-import { buildShifts, indexStarts, todayInZone } from './lib/schedule'
+import { buildShifts, effectiveUntil, indexStarts, shiftsToIcs, todayInZone } from './lib/schedule'
 import { addDays, parseYmd, weekDates } from './lib/time'
-import { readUrlState, writeUrlState } from './lib/urlState'
+import { isEmbedMode, readUrlState, writeUrlState } from './lib/urlState'
 import type { Lang, ScheduleFile, ViewMode } from './lib/types'
 
 const cfg = scheduleJson as ScheduleFile
 
+function isSameViewToday(view: ViewMode, selected: string, today: string) {
+  if (view === 'day') return selected === today
+  if (view === 'week') {
+    const sel = weekDates(selected, cfg.settings.weekStartsOn)
+    return sel.includes(today)
+  }
+  const s = parseYmd(selected)
+  const t = parseYmd(today)
+  return s.y === t.y && s.m === t.m
+}
+
 export default function App() {
   const url0 = readUrlState()
+  const embed = isEmbedMode()
   const { mode: themeMode, cycle: cycleTheme } = useTheme()
   const [lang, setLang] = useState<Lang>(() => url0.lang ?? detectLang())
   const [view, setView] = useState<ViewMode>('month')
@@ -36,6 +48,8 @@ export default function App() {
   const starts = useMemo(() => indexStarts(shifts), [shifts])
   const today = todayInZone(cfg)
   const cursor = parseYmd(selected)
+  const until = useMemo(() => effectiveUntil(cfg), [])
+  const onTodayView = isSameViewToday(view, selected, today)
 
   const formatDay = useCallback(
     (ymd: string) => formatDayLabel(ymd, lang, cfg.profile.timezone),
@@ -49,9 +63,9 @@ export default function App() {
 
   const rangeNote = useMemo(() => {
     if (selected < cfg.pattern.from) return t('beforeRange')
-    if (selected >= cfg.pattern.until) return t('afterRange')
+    if (selected >= until) return t('afterRange')
     return null
-  }, [selected, t])
+  }, [selected, t, until])
 
   const goToday = useCallback(() => {
     setSelected(todayInZone(cfg))
@@ -83,12 +97,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    document.documentElement.dataset.embed = embed ? '1' : '0'
     localStorage.setItem('kogda.lang', lang)
-    writeUrlState({ lang, date: selected })
-    const headline =
-      typeof cfg.profile.headline === 'string' ? cfg.profile.headline : cfg.profile.headline[lang]
-    document.title = `${headline} · ${cfg.profile.name}`
-  }, [lang, selected])
+    writeUrlState({ lang, date: selected, embed })
+    document.title = 'When I work'
+  }, [lang, selected, embed])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -126,7 +139,7 @@ export default function App() {
 
   async function copyLink() {
     try {
-      const href = writeUrlState({ lang, date: selected })
+      const href = writeUrlState({ lang, date: selected, embed })
       await navigator.clipboard.writeText(href)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
@@ -135,8 +148,15 @@ export default function App() {
     }
   }
 
-  function setLangAndUrl(next: Lang) {
-    setLang(next)
+  function exportIcs() {
+    const ics = shiftsToIcs(shifts, { name: cfg.profile.name, tzid: cfg.profile.timezone })
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'when-i-work.ics'
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   const headline =
@@ -148,15 +168,17 @@ export default function App() {
   }, [shifts, tick])
 
   return (
-    <div className={`app${menuOpen ? ' menu-open' : ''}`}>
-      <button
-        type="button"
-        className="menu-toggle"
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((v) => !v)}
-      >
-        {t('menu')}
-      </button>
+    <div className={`app${menuOpen ? ' menu-open' : ''}${embed ? ' is-embed' : ''}`}>
+      {!embed ? (
+        <button
+          type="button"
+          className="menu-toggle pressable"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {t('menu')}
+        </button>
+      ) : null}
 
       <aside className="sidebar" id="sidebar">
         <div className="brand">
@@ -169,14 +191,16 @@ export default function App() {
           <div className="brand-text">
             <p className="brand-kicker">{headline}</p>
             <h1 className="brand-name">{cfg.profile.name}</h1>
-            <a
-              className="brand-handle"
-              href={githubProfileUrl(cfg.profile.github)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              @{cfg.profile.github}
-            </a>
+            {!embed ? (
+              <a
+                className="brand-handle"
+                href={githubProfileUrl(cfg.profile.github)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                @{cfg.profile.github}
+              </a>
+            ) : null}
           </div>
         </div>
 
@@ -188,167 +212,197 @@ export default function App() {
               now: t('now'),
               working: t('working'),
               notWorking: t('notWorking'),
-              untilEnd: t('untilEnd'),
-              untilNext: t('untilNext'),
+              untilEndHint: t('untilEndHint'),
+              untilNextHint: t('untilNextHint'),
               noShift: t('noShift'),
               statusHint: t('statusHint'),
             }}
           />
         </div>
 
-        <section className="side-block">
-          <h2 className="side-title">{t('upcoming')}</h2>
-          <ul className="upcoming-list">
-            {upcoming.length ? (
-              upcoming.map((s) => (
-                <li key={s.date + s.start}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelected(s.date)
-                      setView('day')
-                      setMenuOpen(false)
-                    }}
-                  >
-                    <strong>{formatDay(s.date)}</strong>
-                    <span>
-                      {s.start}–{s.end}
-                    </span>
-                  </button>
+        {!embed ? (
+          <>
+            <section className="side-block">
+              <h2 className="side-title">{t('upcoming')}</h2>
+              <ul className="upcoming-list">
+                {upcoming.length ? (
+                  upcoming.map((s) => (
+                    <li key={s.date + s.start}>
+                      <button
+                        type="button"
+                        className="pressable"
+                        onClick={() => {
+                          setSelected(s.date)
+                          setView('day')
+                          setMenuOpen(false)
+                        }}
+                      >
+                        <strong>{formatDay(s.date)}</strong>
+                        <span>
+                          {s.start}–{s.end}
+                        </span>
+                      </button>
+                    </li>
+                  ))
+                ) : (
+                  <li className="upcoming-empty">
+                    <strong>{t('noShift')}</strong>
+                  </li>
+                )}
+              </ul>
+            </section>
+
+            <section className="side-block side-secondary">
+              <h2 className="side-title">
+                {t('legend')}
+                <Hint text={t('tip')} label={t('tipLabel')} />
+              </h2>
+              <ul className="cal-list">
+                <li>
+                  <span className="dot work" />
+                  {t('work')}
                 </li>
-              ))
-            ) : (
-              <li className="upcoming-empty">
-                <strong>{t('noShift')}</strong>
-              </li>
-            )}
-          </ul>
-        </section>
+                <li>
+                  <span className="dot spill" />
+                  {t('spillMorning')}
+                </li>
+                <li>
+                  <span className="dot off" />
+                  {t('off')}
+                </li>
+              </ul>
+            </section>
 
-        <section className="side-block side-secondary">
-          <h2 className="side-title">
-            {t('legend')}
-            <Hint text={t('tip')} label={t('tipLabel')} />
-          </h2>
-          <ul className="cal-list">
-            <li>
-              <span className="dot work" />
-              {t('work')}
-            </li>
-            <li>
-              <span className="dot spill" />
-              {t('spillMorning')}
-            </li>
-            <li>
-              <span className="dot off" />
-              {t('off')}
-            </li>
-          </ul>
-        </section>
-
-        <div className="sidebar-foot">
-          <SettingsMenu
-            lang={lang}
-            themeMode={themeMode}
-            copied={copied}
-            labels={{
-              settings: t('settings'),
-              language: t('language'),
-              theme: t('theme'),
-              themeAuto: t('themeAuto'),
-              themeLight: t('themeLight'),
-              themeDark: t('themeDark'),
-              copyLink: t('copyLink'),
-              copied: t('copied'),
-            }}
-            onLang={setLangAndUrl}
-            onTheme={cycleTheme}
-            onCopy={copyLink}
-          />
-          <p className="tz-note">
-            {cfg.profile.timezoneLabel}
-            {!online ? (
-              <>
-                <br />
-                {t('offline')}
-              </>
-            ) : null}
-          </p>
-        </div>
+            <div className="sidebar-foot">
+              <SettingsMenu
+                lang={lang}
+                themeMode={themeMode}
+                copied={copied}
+                labels={{
+                  settings: t('settings'),
+                  language: t('language'),
+                  theme: t('theme'),
+                  themeAuto: t('themeAuto'),
+                  themeLight: t('themeLight'),
+                  themeDark: t('themeDark'),
+                  copyLink: t('copyLink'),
+                  copied: t('copied'),
+                  exportIcs: t('exportIcs'),
+                }}
+                onLang={setLang}
+                onTheme={cycleTheme}
+                onCopy={copyLink}
+                onExportIcs={exportIcs}
+              />
+              <p className="tz-note">
+                {cfg.profile.timezoneLabel}
+                {!online ? (
+                  <>
+                    <br />
+                    {t('offline')}
+                  </>
+                ) : null}
+              </p>
+            </div>
+          </>
+        ) : null}
       </aside>
 
       {menuOpen ? (
         <button type="button" className="scrim" aria-label="Close" onClick={() => setMenuOpen(false)} />
       ) : null}
 
-      <main className="main">
-        <Toolbar
-          title={viewTitle()}
-          view={view}
-          onView={setView}
-          onToday={goToday}
-          onPrev={() => shift(-1)}
-          onNext={() => shift(1)}
-          labels={{
-            month: t('month'),
-            week: t('week'),
-            day: t('day'),
-            today: t('today'),
-          }}
-        />
+      {!embed ? (
+        <main className="main">
+          <Toolbar
+            title={viewTitle()}
+            view={view}
+            showToday={!onTodayView}
+            onView={setView}
+            onToday={goToday}
+            onPrev={() => shift(-1)}
+            onNext={() => shift(1)}
+            labels={{
+              month: t('month'),
+              week: t('week'),
+              day: t('day'),
+              today: t('today'),
+            }}
+          />
 
-        {rangeNote ? <p className="range-banner">{rangeNote}</p> : null}
+          {rangeNote ? <p className="range-banner">{rangeNote}</p> : null}
 
-        <div className="view-root" key={`${view}-${selected.slice(0, 7)}`}>
-          {view === 'month' ? (
-            <MonthView
-              year={cursor.y}
-              month={cursor.m}
-              weekStartsOn={cfg.settings.weekStartsOn}
-              lang={lang}
-              today={today}
-              selected={selected}
-              starts={starts}
-              pattern={cfg.pattern}
-              onSelect={(ymd) => {
-                setSelected(ymd)
-                setView('day')
-              }}
-            />
+          <div className="view-root" key={`${view}-${selected.slice(0, 7)}`}>
+            {view === 'month' ? (
+              <MonthView
+                year={cursor.y}
+                month={cursor.m}
+                weekStartsOn={cfg.settings.weekStartsOn}
+                lang={lang}
+                today={today}
+                selected={selected}
+                starts={starts}
+                pattern={cfg.pattern}
+                onSelect={(ymd) => {
+                  setSelected(ymd)
+                  setView('day')
+                }}
+              />
+            ) : null}
+            {view === 'week' ? (
+              <WeekView
+                anchor={selected}
+                weekStartsOn={cfg.settings.weekStartsOn}
+                lang={lang}
+                today={today}
+                selected={selected}
+                starts={starts}
+                pattern={cfg.pattern}
+                offLabel={t('off')}
+                todayLabel={t('today')}
+                onSelect={(ymd) => {
+                  setSelected(ymd)
+                  setView('day')
+                }}
+              />
+            ) : null}
+            {view === 'day' ? (
+              <DayView
+                ymd={selected}
+                lang={lang}
+                cfg={cfg}
+                starts={starts}
+                labels={{
+                  off: t('off'),
+                  continuesFrom: t('continuesFrom'),
+                  schedule: t('schedule'),
+                  onLine: t('onLine'),
+                }}
+              />
+            ) : null}
+          </div>
+
+          {!onTodayView ? (
+            <button
+              type="button"
+              className="today-fab pressable"
+              onClick={goToday}
+              aria-label={t('backToday')}
+              title={t('backToday')}
+            >
+              <span className="today-fab-icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <rect x="2.5" y="3.5" width="13" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M2.5 7h13" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M6 2.5v2M12 2.5v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="9" cy="11.5" r="1.4" fill="currentColor" />
+                </svg>
+              </span>
+              <span className="today-fab-label">{t('today')}</span>
+            </button>
           ) : null}
-          {view === 'week' ? (
-            <WeekView
-              anchor={selected}
-              weekStartsOn={cfg.settings.weekStartsOn}
-              lang={lang}
-              today={today}
-              selected={selected}
-              starts={starts}
-              pattern={cfg.pattern}
-              offLabel={t('off')}
-              todayLabel={t('today')}
-              onSelect={(ymd) => {
-                setSelected(ymd)
-                setView('day')
-              }}
-            />
-          ) : null}
-          {view === 'day' ? (
-            <DayView
-              ymd={selected}
-              lang={lang}
-              cfg={cfg}
-              starts={starts}
-              labels={{
-                off: t('off'),
-                continuesFrom: t('continuesFrom'),
-                schedule: t('schedule'),
-                onLine: t('onLine'),
-              }}
-            />
-          ) : null}
-        </div>
-      </main>
+        </main>
+      ) : null}
     </div>
   )
 }

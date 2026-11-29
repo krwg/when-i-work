@@ -8,3 +8,19 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+function prefersReducedData() {
+  try {
+    return window.matchMedia('(prefers-reduced-data: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !prefersReducedData()) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+      /* optional */
+    })
+  })
+}

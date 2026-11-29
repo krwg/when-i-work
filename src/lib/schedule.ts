@@ -1,5 +1,5 @@
 import type { ScheduleFile, Shift, StatusSnapshot } from './types'
-import { addDays, daysBetween, formatMs, wallDate, zonedDateTimeToUtc } from './time'
+import { addDays, daysBetween, formatMs, parseYmd, wallDate, ymdFromUtcParts, zonedDateTimeToUtc } from './time'
 
 export function isWorkStartDate(cfg: ScheduleFile, ymd: string) {
   const p = cfg.pattern
@@ -9,12 +9,23 @@ export function isWorkStartDate(cfg: ScheduleFile, ymd: string) {
   return phase < p.workDays
 }
 
-export function buildShifts(cfg: ScheduleFile): Shift[] {
+/** Keep at least 12 months ahead of "today" without hand-editing JSON each year. */
+export function effectiveUntil(cfg: ScheduleFile, nowMs = Date.now()) {
+  const tz = cfg.profile.timezone
+  const today = wallDate(nowMs, tz)
+  const { y, m, d } = parseYmd(today)
+  const horizon = new Date(Date.UTC(y, m - 1 + 12, d))
+  const auto = ymdFromUtcParts(horizon.getUTCFullYear(), horizon.getUTCMonth() + 1, horizon.getUTCDate())
+  return auto > cfg.pattern.until ? auto : cfg.pattern.until
+}
+
+export function buildShifts(cfg: ScheduleFile, nowMs = Date.now()): Shift[] {
   const p = cfg.pattern
   const tz = cfg.profile.timezone
+  const until = effectiveUntil(cfg, nowMs)
   const out: Shift[] = []
   let cur = p.from
-  while (cur < p.until) {
+  while (cur < until) {
     if (isWorkStartDate(cfg, cur)) {
       const startMs = zonedDateTimeToUtc(cur, p.start, tz)
       const endMs = zonedDateTimeToUtc(addDays(cur, 1), p.end, tz)
@@ -41,7 +52,7 @@ export function computeStatus(
   shifts: Shift[],
   nowMs: number,
   formatDay: (ymd: string) => string,
-  copy: { untilEnd: string; untilNext: string; noShift: string },
+  copy: { untilEndHint: string; untilNextHint: string; noShift: string },
 ): StatusSnapshot {
   const current = activeShift(shifts, nowMs)
   if (current) {
@@ -52,7 +63,10 @@ export function computeStatus(
       titleKey: 'working',
       remainMs,
       progress: Math.min(1, remainMs / total),
-      hint: `${copy.untilEnd} · ${current.start}→${current.end} (${formatDay(current.date)})`,
+      hint: copy.untilEndHint
+        .replace('{start}', current.start)
+        .replace('{end}', current.end)
+        .replace('{day}', formatDay(current.date)),
     }
   }
   const next = nextShift(shifts, nowMs)
@@ -62,7 +76,9 @@ export function computeStatus(
       titleKey: 'notWorking',
       remainMs: next.startMs - nowMs,
       progress: null,
-      hint: `${copy.untilNext} · ${formatDay(next.date)} ${next.start}`,
+      hint: copy.untilNextHint
+        .replace('{start}', next.start)
+        .replace('{day}', formatDay(next.date)),
     }
   }
   return {
@@ -72,6 +88,40 @@ export function computeStatus(
     progress: null,
     hint: copy.noShift,
   }
+}
+
+export function shiftsToIcs(shifts: Shift[], opts: { name: string; tzid: string }) {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//when-i-work//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+  ]
+  for (const s of shifts) {
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${s.date}-${s.start}@when-i-work`,
+      `DTSTAMP:${toIcsUtc(Date.now())}`,
+      `DTSTART:${toIcsUtc(s.startMs)}`,
+      `DTEND:${toIcsUtc(s.endMs)}`,
+      `SUMMARY:${escapeIcs(opts.name)} shift`,
+      `DESCRIPTION:${s.start} to ${s.end}`,
+      'END:VEVENT',
+    )
+  }
+  lines.push('END:VCALENDAR')
+  return lines.join('\r\n')
+}
+
+function toIcsUtc(ms: number) {
+  const d = new Date(ms)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`
+}
+
+function escapeIcs(value: string) {
+  return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 }
 
 export function todayInZone(cfg: ScheduleFile, nowMs = Date.now()) {

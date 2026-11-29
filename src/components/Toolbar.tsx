@@ -3,6 +3,7 @@ import type { ViewMode } from '../lib/types'
 export function Toolbar({
   title,
   view,
+  showToday,
   onView,
   onToday,
   onPrev,
@@ -11,6 +12,7 @@ export function Toolbar({
 }: {
   title: string
   view: ViewMode
+  showToday: boolean
   onView: (v: ViewMode) => void
   onToday: () => void
   onPrev: () => void
@@ -28,21 +30,23 @@ export function Toolbar({
               type="button"
               role="tab"
               aria-selected={view === v}
-              className={`seg-btn${view === v ? ' is-active' : ''}`}
+              className={`seg-btn pressable${view === v ? ' is-active' : ''}`}
               onClick={() => onView(v)}
             >
               {labels[v]}
             </button>
           ))}
         </div>
-        <button type="button" className="btn ghost" onClick={onToday}>
-          {labels.today}
-        </button>
+        {showToday ? (
+          <button type="button" className="btn ghost pressable toolbar-today" onClick={onToday}>
+            {labels.today}
+          </button>
+        ) : null}
         <div className="nav-group">
-          <button type="button" className="btn icon" onClick={onPrev} aria-label="Previous">
+          <button type="button" className="btn icon pressable" onClick={onPrev} aria-label="Previous">
             <Chevron dir="left" />
           </button>
-          <button type="button" className="btn icon" onClick={onNext} aria-label="Next">
+          <button type="button" className="btn icon pressable" onClick={onNext} aria-label="Next">
             <Chevron dir="right" />
           </button>
         </div>

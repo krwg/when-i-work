@@ -9,6 +9,7 @@ export function SettingsMenu({
   onLang,
   onTheme,
   onCopy,
+  onExportIcs,
 }: {
   lang: Lang
   themeMode: ThemeMode
@@ -22,10 +23,12 @@ export function SettingsMenu({
     themeDark: string
     copyLink: string
     copied: string
+    exportIcs: string
   }
   onLang: (lang: Lang) => void
   onTheme: () => void
   onCopy: () => void
+  onExportIcs: () => void
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -53,7 +56,7 @@ export function SettingsMenu({
     <div className={`settings-menu${open ? ' is-open' : ''}`} ref={rootRef}>
       <button
         type="button"
-        className="settings-trigger"
+        className="settings-trigger pressable"
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
@@ -66,6 +69,7 @@ export function SettingsMenu({
           <button
             type="button"
             role="menuitem"
+            className="pressable"
             onClick={() => {
               onLang(lang === 'ru' ? 'en' : 'ru')
             }}
@@ -76,6 +80,7 @@ export function SettingsMenu({
           <button
             type="button"
             role="menuitem"
+            className="pressable"
             onClick={() => {
               onTheme()
             }}
@@ -86,11 +91,23 @@ export function SettingsMenu({
           <button
             type="button"
             role="menuitem"
+            className="pressable"
             onClick={() => {
               onCopy()
             }}
           >
             <span>{copied ? labels.copied : labels.copyLink}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="pressable"
+            onClick={() => {
+              onExportIcs()
+              setOpen(false)
+            }}
+          >
+            <span>{labels.exportIcs}</span>
           </button>
         </div>
       ) : null}

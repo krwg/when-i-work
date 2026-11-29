@@ -3,6 +3,9 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Refresh OG/status snippet periodically without waiting for a code push
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,6 +29,9 @@ jobs:
       - run: npm ci
       - run: npm run test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

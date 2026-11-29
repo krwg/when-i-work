@@ -12,8 +12,10 @@ export function Avatar({ login, name, size = 40, avatarUrl }: Props) {
   const sized = (url: string) => `${url}${url.includes('?') ? '&' : '?'}s=${size * 2}`
   const [src, setSrc] = useState<string | null>(avatarUrl ? sized(avatarUrl) : null)
   const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
+    setLoaded(false)
     if (avatarUrl) {
       setSrc(sized(avatarUrl))
       setFailed(false)
@@ -50,15 +52,18 @@ export function Avatar({ login, name, size = 40, avatarUrl }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [login, size, avatarUrl])
 
+  const showSkeleton = Boolean(src) && !failed && !loaded
+
   return (
     <a
-      className="avatar"
+      className={`avatar${showSkeleton ? ' is-loading' : ''}`}
       href={githubProfileUrl(login)}
       target="_blank"
       rel="noreferrer"
       title={`@${login}`}
       style={{ width: size, height: size }}
     >
+      {showSkeleton ? <span className="avatar-skeleton" aria-hidden /> : null}
       {src && !failed ? (
         <img
           src={src}
@@ -68,7 +73,9 @@ export function Avatar({ login, name, size = 40, avatarUrl }: Props) {
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
+          style={{ opacity: loaded ? 1 : 0 }}
         />
       ) : (
         <span className="avatar-fallback" aria-hidden>

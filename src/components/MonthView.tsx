@@ -54,11 +54,12 @@ export function MonthView({
             <button
               key={ymd}
               type="button"
-              className={classes}
+              className={`${classes} pressable`}
               onClick={() => onSelect(ymd)}
               aria-current={ymd === today ? 'date' : undefined}
             >
               <span className="day-num">{d}</span>
+              {work ? <span className="work-pill" aria-hidden /> : null}
               {meta ? <span className="cell-meta">{meta}</span> : null}
             </button>
           )

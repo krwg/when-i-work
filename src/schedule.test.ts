@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import scheduleJson from './data/schedule.json'
-import { activeShift, buildShifts, isWorkStartDate } from './lib/schedule'
+import { activeShift, buildShifts, effectiveUntil, isWorkStartDate } from './lib/schedule'
 import { zonedDateTimeToUtc } from './lib/time'
 import type { ScheduleFile } from './lib/types'
 
@@ -20,6 +20,13 @@ describe('2/2 pattern', () => {
     expect(isWorkStartDate(cfg, '2026-11-28')).toBe(true)
     expect(isWorkStartDate(cfg, '2026-11-29')).toBe(false)
     expect(isWorkStartDate(cfg, '2026-11-30')).toBe(false)
+  })
+})
+
+describe('effectiveUntil', () => {
+  it('extends at least 12 months past the given now', () => {
+    const until = effectiveUntil(cfg, Date.UTC(2026, 10, 29))
+    expect(until >= '2027-11-29').toBe(true)
   })
 })
 
