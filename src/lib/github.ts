@@ -1,6 +1,6 @@
 export function githubAvatarUrl(login: string, size = 128) {
-  // Stable redirect endpoint; size is a hint for CDN variants.
-  return `https://github.com/${encodeURIComponent(login)}.png?size=${size}`
+  // CDN avatar endpoint (more reliable on GitHub Pages than github.com/*.png redirects).
+  return `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?size=${size}`
 }
 
 export function githubProfileUrl(login: string) {
