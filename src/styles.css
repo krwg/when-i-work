@@ -1009,7 +1009,10 @@ html[data-season='winter'] .day-summary.is-work {
   font-size: 10px;
   font-weight: 650;
   text-align: center;
-  line-height: 1.25;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .day-cell.is-work .cell-meta {
@@ -1112,23 +1115,47 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
 
 .tl-block {
   position: absolute;
-  top: 12px;
-  bottom: 12px;
+  top: 10px;
+  bottom: 10px;
   border-radius: 10px;
   background: var(--work);
   color: #fff;
-  font-size: var(--fs-11);
+  font-size: 11px;
   font-weight: 700;
-  display: grid;
-  place-items: center;
-  padding: 0 8px;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 6px;
   overflow: hidden;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.tl-block-status {
+  font-size: 10px;
+  font-weight: 650;
+  opacity: 0.92;
+}
+
+.tl-block-time {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .tl-block.is-spill-block {
   background: color-mix(in srgb, var(--work) 72%, #0a2a32);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 18%, transparent);
+}
+
+.timeline-hours.is-12h span {
+  font-size: 9px;
+  letter-spacing: -0.03em;
+}
+
+.timeline-hours.is-12h span.is-minor {
+  visibility: hidden;
 }
 
 .tl-now {
@@ -1197,11 +1224,44 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
   }
 
   .month-grid {
-    grid-auto-rows: minmax(78px, auto);
+    grid-auto-rows: minmax(72px, auto);
     min-height: 0;
   }
 
+  .day-cell {
+    padding: 6px 2px;
+    gap: 4px;
+  }
+
+  .cell-meta {
+    font-size: 8px;
+    line-height: 1.15;
+    padding: 0 1px;
+  }
+
   .week-grid { grid-template-columns: 1fr; }
+
+  .day-summary .meta {
+    font-size: var(--fs-13);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-block {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+
+  .tl-block-status {
+    display: none;
+  }
+
+  .timeline-track {
+    height: 76px;
+  }
+
+  .timeline-hours {
+    font-size: 9px;
+  }
 
   /* Phones: keep snowfall visible, trim a few flakes for GPU */
   .ambient-snow .flake:nth-child(n + 18) { display: none; }
@@ -1214,6 +1274,20 @@ html[data-theme='dark'] .day-cell.is-work .cell-meta {
   .brand-name { font-size: 22px; }
   .toolbar-today { display: none; }
   .pressable:active { transform: scale(0.94); }
+
+  .month-grid {
+    grid-auto-rows: minmax(64px, auto);
+  }
+
+  .cell-meta {
+    font-size: 7.5px;
+  }
+
+  .day-num {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

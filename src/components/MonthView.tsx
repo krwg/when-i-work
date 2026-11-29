@@ -1,7 +1,7 @@
 import { Snowflake } from './Snowflake'
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHm, formatHmRange } from '../lib/hours'
+import { formatHm, formatHmRange, prefersCompactHours } from '../lib/hours'
 import type { HourMode, Lang } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
 import type { Shift } from '../lib/types'
@@ -38,6 +38,7 @@ export function MonthView({
 }) {
   const days = monthMatrix(year, month, weekStartsOn)
   const labels = dowLabels(lang)
+  const compact = prefersCompactHours(hourMode, lang)
 
   return (
     <div className="month-wrap">
@@ -64,9 +65,9 @@ export function MonthView({
             .filter(Boolean)
             .join(' ')
           const meta = work
-            ? formatHmRange(pattern.start, pattern.end, hourMode, lang)
+            ? formatHmRange(pattern.start, pattern.end, hourMode, lang, { compact })
             : spillOnly
-              ? `–${formatHm(pattern.end, hourMode, lang)}`
+              ? `–${formatHm(pattern.end, hourMode, lang, { compact })}`
               : ''
           return (
             <button

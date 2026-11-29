@@ -14,7 +14,7 @@ import { useHourFormat } from './hooks/useHourFormat'
 import { useSeason } from './hooks/useSeason'
 import { useTheme } from './hooks/useTheme'
 import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
-import { formatHm, formatHmRange } from './lib/hours'
+import { formatHm, formatHmRange, prefersCompactHours } from './lib/hours'
 import { detectLang, I18N, type I18nKey } from './lib/i18n'
 import { githubProfileUrl } from './lib/github'
 import { buildShifts, effectiveUntil, indexStarts, shiftsToIcs, todayInZone } from './lib/schedule'
@@ -63,6 +63,7 @@ export default function App() {
     [lang],
   )
   const formatTime = useCallback((hm: string) => formatHm(hm, hourMode, lang), [hourMode, lang])
+  const hourCompact = prefersCompactHours(hourMode, lang)
 
   useEffect(() => {
     const id = window.setInterval(() => setTick((n) => n + 1), 30_000)
@@ -249,7 +250,7 @@ export default function App() {
                         }}
                       >
                         <strong>{formatDay(s.date)}</strong>
-                        <span>{formatHmRange(s.start, s.end, hourMode, lang)}</span>
+                        <span>{formatHmRange(s.start, s.end, hourMode, lang, { compact: hourCompact })}</span>
                       </button>
                     </li>
                   ))

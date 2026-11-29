@@ -1,6 +1,6 @@
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHmRange } from '../lib/hours'
+import { formatHmRange, prefersCompactHours } from '../lib/hours'
 import type { HourMode, Lang, Shift } from '../lib/types'
 import { addDays, dowMon0, parseYmd, weekDates } from '../lib/time'
 
@@ -31,6 +31,7 @@ export function WeekView({
 }) {
   const days = weekDates(anchor, weekStartsOn)
   const labels = dowLabels(lang)
+  const compact = prefersCompactHours(hourMode, lang)
   return (
     <div className="week-grid">
       {days.map((ymd) => {
@@ -40,11 +41,11 @@ export function WeekView({
         const nye = m === 1 && d === 1
         let meta = offLabel
         if (spill && work) {
-          meta = `${formatHmRange('00:00', pattern.end, hourMode, lang)} · ${formatHmRange(pattern.start, pattern.end, hourMode, lang)}`
+          meta = `${formatHmRange('00:00', pattern.end, hourMode, lang, { compact })} · ${formatHmRange(pattern.start, pattern.end, hourMode, lang, { compact })}`
         } else if (work) {
-          meta = formatHmRange(pattern.start, pattern.end, hourMode, lang)
+          meta = formatHmRange(pattern.start, pattern.end, hourMode, lang, { compact })
         } else if (spill) {
-          meta = formatHmRange('00:00', pattern.end, hourMode, lang)
+          meta = formatHmRange('00:00', pattern.end, hourMode, lang, { compact })
         }
         return (
           <button

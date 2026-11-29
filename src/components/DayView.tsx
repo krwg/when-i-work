@@ -1,6 +1,6 @@
 import { TreeMark } from './TreeMark'
 import { dowLabels } from '../lib/format'
-import { formatHm, formatHmRange, formatHourTick } from '../lib/hours'
+import { formatHm, formatHmRange, formatHourTick, prefersCompactHours } from '../lib/hours'
 import { useNow } from '../hooks/useNow'
 import type { HourMode, Lang, ScheduleFile, Shift } from '../lib/types'
 import { addDays, dowMon0, hmToRatio, parseYmd, wallParts } from '../lib/time'
@@ -26,11 +26,13 @@ export function DayView({
   }
 }) {
   const nowMs = useNow(1000)
-  const { d } = parseYmd(ymd)
+  const parsed = parseYmd(ymd)
+  const { d } = parsed
   const work = starts.has(ymd)
   // Overnight tail from yesterday — also on the second night of a 2/2 pair
   const spill = starts.has(addDays(ymd, -1))
-  const nye = parseYmd(ymd).m === 1 && parseYmd(ymd).d === 1
+  const nye = parsed.m === 1 && parsed.d === 1
+  const compact = prefersCompactHours(hourMode, lang)
   const blocks: { from: string; to: string; kind: 'spill' | 'work' }[] = []
   if (spill) blocks.push({ from: '00:00', to: cfg.pattern.end, kind: 'spill' })
   if (work) blocks.push({ from: cfg.pattern.start, to: '24:00', kind: 'work' })
@@ -44,9 +46,9 @@ export function DayView({
 
   let meta = labels.off
   if (spill && work) {
-    meta = `${formatHmRange('00:00', cfg.pattern.end, hourMode, lang)} · ${formatHmRange(cfg.pattern.start, cfg.pattern.end, hourMode, lang)}`
+    meta = `${formatHmRange('00:00', cfg.pattern.end, hourMode, lang, { compact })} · ${formatHmRange(cfg.pattern.start, cfg.pattern.end, hourMode, lang, { compact })}`
   } else if (work) {
-    meta = formatHmRange(cfg.pattern.start, cfg.pattern.end, hourMode, lang)
+    meta = formatHmRange(cfg.pattern.start, cfg.pattern.end, hourMode, lang, { compact })
   } else if (spill) {
     meta = `${labels.continuesFrom} ${addDays(ymd, -1)}`
   }
@@ -74,14 +76,20 @@ export function DayView({
           {blocks.map((b) => {
             const left = hmToRatio(b.from) * 100
             const width = Math.max(0.8, hmToRatio(b.to) * 100 - left)
-            const labelTo = b.to === '24:00' ? `${formatHm('00:00', hourMode, lang)}+` : formatHm(b.to, hourMode, lang)
+            const timeLabel =
+              b.to === '24:00'
+                ? formatHmRange(b.from, '24:00', hourMode, lang, { compact })
+                : formatHmRange(b.from, b.to, hourMode, lang, { compact })
+            const fullLabel = `${labels.onLine} ${timeLabel}`
             return (
               <div
                 key={`${b.kind}-${b.from}-${b.to}`}
                 className={`tl-block${b.kind === 'spill' ? ' is-spill-block' : ''}`}
                 style={{ left: `${left}%`, width: `${width}%` }}
+                title={fullLabel}
               >
-                {labels.onLine} {formatHm(b.from, hourMode, lang)}–{labelTo}
+                <span className="tl-block-status">{labels.onLine}</span>
+                <span className="tl-block-time">{timeLabel}</span>
               </div>
             )
           })}
@@ -89,9 +97,11 @@ export function DayView({
             <div className="tl-now" style={{ left: `${nowLine * 100}%` }} />
           ) : null}
         </div>
-        <div className="timeline-hours">
+        <div className={`timeline-hours${compact ? ' is-12h' : ''}`}>
           {Array.from({ length: 24 }, (_, h) => (
-            <span key={h}>{formatHourTick(h, hourMode, lang)}</span>
+            <span key={h} className={compact && h % 3 !== 0 ? 'is-minor' : undefined}>
+              {compact && h % 3 !== 0 ? '' : formatHourTick(h, hourMode, lang, { compact })}
+            </span>
           ))}
         </div>
       </section>
