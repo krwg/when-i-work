@@ -7,6 +7,8 @@ export type ScheduleFile = {
   profile: {
     name: string
     github: string
+    /** Optional CDN URL; otherwise fetched from GitHub API for `github` login. */
+    avatarUrl?: string
     headline: { ru: string; en: string } | string
     timezone: string
     timezoneLabel: string

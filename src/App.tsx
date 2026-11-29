@@ -145,7 +145,12 @@ export default function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <Avatar login={cfg.profile.github} name={cfg.profile.name} size={42} />
+          <Avatar
+            login={cfg.profile.github}
+            name={cfg.profile.name}
+            size={42}
+            avatarUrl={cfg.profile.avatarUrl}
+          />
           <div className="brand-text">
             <p className="brand-kicker">{headline}</p>
             <h1 className="brand-name">{cfg.profile.name}</h1>
