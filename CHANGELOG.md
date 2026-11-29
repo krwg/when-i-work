@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Winter season (Auto Nov–Feb / Winter / Off): snowflakes on work days, ice palette, quiet snowfall
+
 ## [1.0.2] — 2026-11-29
 
 - Status progress as animated card background (no bottom strip)

@@ -7,6 +7,7 @@ import type { Shift } from '../lib/types'
 type Props = {
   shifts: Shift[]
   formatDay: (ymd: string) => string
+  winter?: boolean
   labels: {
     now: string
     working: string
@@ -18,7 +19,7 @@ type Props = {
   }
 }
 
-export const StatusCard = memo(function StatusCard({ shifts, formatDay, labels }: Props) {
+export const StatusCard = memo(function StatusCard({ shifts, formatDay, winter, labels }: Props) {
   const now = useNow(48)
   const status = computeStatus(shifts, now, formatDay, {
     untilEndHint: labels.untilEndHint,
@@ -30,7 +31,7 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, labels }
 
   return (
     <section
-      className={`status-card state-${status.state}`}
+      className={`status-card state-${status.state}${winter ? ' is-winter' : ''}`}
       aria-live="polite"
       aria-atomic="true"
     >
@@ -41,6 +42,11 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, labels }
           <span className="status-fill-orb o2" />
           <span className="status-fill-orb o3" />
           <span className="status-fill-sheen" />
+          {winter ? (
+            <span className="status-snow">
+              <i /><i /><i /><i /><i /><i />
+            </span>
+          ) : null}
         </div>
       ) : null}
       <div className="status-content">

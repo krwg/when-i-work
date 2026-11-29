@@ -1,5 +1,6 @@
 export type Lang = 'en' | 'ru'
 export type ThemeMode = 'auto' | 'light' | 'dark'
+export type SeasonMode = 'auto' | 'winter' | 'off'
 export type ViewMode = 'month' | 'week' | 'day'
 
 export type ScheduleFile = {

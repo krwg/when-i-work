@@ -1,3 +1,4 @@
+import { Snowflake } from './Snowflake'
 import { dowLabels } from '../lib/format'
 import type { Lang } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
@@ -12,6 +13,7 @@ export function MonthView({
   selected,
   starts,
   pattern,
+  winter,
   onSelect,
 }: {
   year: number
@@ -22,6 +24,7 @@ export function MonthView({
   selected: string
   starts: Map<string, Shift>
   pattern: { start: string; end: string }
+  winter: boolean
   onSelect: (ymd: string) => void
 }) {
   const days = monthMatrix(year, month, weekStartsOn)
@@ -59,7 +62,20 @@ export function MonthView({
               aria-current={ymd === today ? 'date' : undefined}
             >
               <span className="day-num">{d}</span>
-              {work ? <span className="work-pill" aria-hidden /> : null}
+              {work ? (
+                winter ? (
+                  <span className="work-mark">
+                    <Snowflake size={13} variant="solid" />
+                  </span>
+                ) : (
+                  <span className="work-pill" aria-hidden />
+                )
+              ) : null}
+              {spill && winter ? (
+                <span className="work-mark is-spill-mark">
+                  <Snowflake size={11} variant="outline" />
+                </span>
+              ) : null}
               {meta ? <span className="cell-meta">{meta}</span> : null}
             </button>
           )

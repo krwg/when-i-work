@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import scheduleJson from './data/schedule.json'
+import { AmbientSnow } from './components/AmbientSnow'
 import { Avatar } from './components/Avatar'
 import { DayView } from './components/DayView'
 import { MonthView } from './components/MonthView'
 import { Hint } from './components/Hint'
 import { SettingsMenu } from './components/SettingsMenu'
+import { Snowflake } from './components/Snowflake'
 import { StatusCard } from './components/StatusCard'
 import { Toolbar } from './components/Toolbar'
 import { WeekView } from './components/WeekView'
+import { useSeason } from './hooks/useSeason'
 import { useTheme } from './hooks/useTheme'
 import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
 import { detectLang, I18N, type I18nKey } from './lib/i18n'
@@ -34,6 +37,7 @@ export default function App() {
   const url0 = readUrlState()
   const embed = isEmbedMode()
   const { mode: themeMode, cycle: cycleTheme } = useTheme()
+  const { mode: seasonMode, active: winter, cycle: cycleSeason } = useSeason(cfg.profile.timezone)
   const [lang, setLang] = useState<Lang>(() => url0.lang ?? detectLang())
   const [view, setView] = useState<ViewMode>('month')
   const [selected, setSelected] = useState(() => url0.date ?? todayInZone(cfg))
@@ -168,7 +172,8 @@ export default function App() {
   }, [shifts, tick])
 
   return (
-    <div className={`app${menuOpen ? ' menu-open' : ''}${embed ? ' is-embed' : ''}`}>
+    <div className={`app${menuOpen ? ' menu-open' : ''}${embed ? ' is-embed' : ''}${winter ? ' is-winter' : ''}`}>
+      {winter && !embed ? <AmbientSnow /> : null}
       {!embed ? (
         <button
           type="button"
@@ -208,6 +213,7 @@ export default function App() {
           <StatusCard
             shifts={shifts}
             formatDay={formatDay}
+            winter={winter}
             labels={{
               now: t('now'),
               working: t('working'),
@@ -255,15 +261,27 @@ export default function App() {
             <section className="side-block side-secondary">
               <h2 className="side-title">
                 {t('legend')}
-                <Hint text={t('tip')} label={t('tipLabel')} />
+                <Hint text={winter ? t('tipWinter') : t('tip')} label={t('tipLabel')} />
               </h2>
               <ul className="cal-list">
                 <li>
-                  <span className="dot work" />
+                  {winter ? (
+                    <span className="dot snow">
+                      <Snowflake size={12} />
+                    </span>
+                  ) : (
+                    <span className="dot work" />
+                  )}
                   {t('work')}
                 </li>
                 <li>
-                  <span className="dot spill" />
+                  {winter ? (
+                    <span className="dot snow-outline">
+                      <Snowflake size={12} variant="outline" />
+                    </span>
+                  ) : (
+                    <span className="dot spill" />
+                  )}
                   {t('spillMorning')}
                 </li>
                 <li>
@@ -277,6 +295,7 @@ export default function App() {
               <SettingsMenu
                 lang={lang}
                 themeMode={themeMode}
+                seasonMode={seasonMode}
                 copied={copied}
                 labels={{
                   settings: t('settings'),
@@ -285,12 +304,17 @@ export default function App() {
                   themeAuto: t('themeAuto'),
                   themeLight: t('themeLight'),
                   themeDark: t('themeDark'),
+                  season: t('season'),
+                  seasonAuto: t('seasonAuto'),
+                  seasonWinter: t('seasonWinter'),
+                  seasonOff: t('seasonOff'),
                   copyLink: t('copyLink'),
                   copied: t('copied'),
                   exportIcs: t('exportIcs'),
                 }}
                 onLang={setLang}
                 onTheme={cycleTheme}
+                onSeason={cycleSeason}
                 onCopy={copyLink}
                 onExportIcs={exportIcs}
               />
@@ -334,20 +358,21 @@ export default function App() {
 
           <div className="view-root" key={`${view}-${selected.slice(0, 7)}`}>
             {view === 'month' ? (
-              <MonthView
-                year={cursor.y}
-                month={cursor.m}
-                weekStartsOn={cfg.settings.weekStartsOn}
-                lang={lang}
-                today={today}
-                selected={selected}
-                starts={starts}
-                pattern={cfg.pattern}
-                onSelect={(ymd) => {
-                  setSelected(ymd)
-                  setView('day')
-                }}
-              />
+            <MonthView
+              year={cursor.y}
+              month={cursor.m}
+              weekStartsOn={cfg.settings.weekStartsOn}
+              lang={lang}
+              today={today}
+              selected={selected}
+              starts={starts}
+              pattern={cfg.pattern}
+              winter={winter}
+              onSelect={(ymd) => {
+                setSelected(ymd)
+                setView('day')
+              }}
+            />
             ) : null}
             {view === 'week' ? (
               <WeekView

@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Lang, ThemeMode } from '../lib/types'
+import type { Lang, SeasonMode, ThemeMode } from '../lib/types'
 
 export function SettingsMenu({
   lang,
   themeMode,
+  seasonMode,
   copied,
   labels,
   onLang,
   onTheme,
+  onSeason,
   onCopy,
   onExportIcs,
 }: {
   lang: Lang
   themeMode: ThemeMode
+  seasonMode: SeasonMode
   copied: boolean
   labels: {
     settings: string
@@ -21,12 +24,17 @@ export function SettingsMenu({
     themeAuto: string
     themeLight: string
     themeDark: string
+    season: string
+    seasonAuto: string
+    seasonWinter: string
+    seasonOff: string
     copyLink: string
     copied: string
     exportIcs: string
   }
   onLang: (lang: Lang) => void
   onTheme: () => void
+  onSeason: () => void
   onCopy: () => void
   onExportIcs: () => void
 }) {
@@ -51,6 +59,12 @@ export function SettingsMenu({
 
   const themeLabel =
     themeMode === 'auto' ? labels.themeAuto : themeMode === 'light' ? labels.themeLight : labels.themeDark
+  const seasonLabel =
+    seasonMode === 'auto'
+      ? labels.seasonAuto
+      : seasonMode === 'winter'
+        ? labels.seasonWinter
+        : labels.seasonOff
 
   return (
     <div className={`settings-menu${open ? ' is-open' : ''}`} ref={rootRef}>
@@ -87,6 +101,17 @@ export function SettingsMenu({
           >
             <span>{labels.theme}</span>
             <strong>{themeLabel}</strong>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="pressable"
+            onClick={() => {
+              onSeason()
+            }}
+          >
+            <span>{labels.season}</span>
+            <strong>{seasonLabel}</strong>
           </button>
           <button
             type="button"
