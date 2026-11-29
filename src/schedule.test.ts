@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import scheduleJson from './data/schedule.json'
+import { activeShift, buildShifts, isWorkStartDate } from './lib/schedule'
+import { zonedDateTimeToUtc } from './lib/time'
+import type { ScheduleFile } from './lib/types'
+
+const cfg = scheduleJson as ScheduleFile
+
+describe('2/2 pattern', () => {
+  it('marks Dec 1–2 2026 as work starts and Dec 3–4 as off', () => {
+    expect(isWorkStartDate(cfg, '2026-12-01')).toBe(true)
+    expect(isWorkStartDate(cfg, '2026-12-02')).toBe(true)
+    expect(isWorkStartDate(cfg, '2026-12-03')).toBe(false)
+    expect(isWorkStartDate(cfg, '2026-12-04')).toBe(false)
+    expect(isWorkStartDate(cfg, '2026-12-05')).toBe(true)
+  })
+
+  it('projects backward: Nov 27–28 start, Nov 29–30 off', () => {
+    expect(isWorkStartDate(cfg, '2026-11-27')).toBe(true)
+    expect(isWorkStartDate(cfg, '2026-11-28')).toBe(true)
+    expect(isWorkStartDate(cfg, '2026-11-29')).toBe(false)
+    expect(isWorkStartDate(cfg, '2026-11-30')).toBe(false)
+  })
+})
+
+describe('overnight active shift', () => {
+  it('keeps Nov 28 21:00→09:00 active at Nov 29 03:30 Moscow', () => {
+    const shifts = buildShifts(cfg)
+    const duringTail = zonedDateTimeToUtc('2026-11-29', '03:30', cfg.profile.timezone)
+    const current = activeShift(shifts, duringTail)
+    expect(current?.date).toBe('2026-11-28')
+    expect(current?.start).toBe('21:00')
+    expect(current?.end).toBe('09:00')
+  })
+
+  it('is off after 09:00 on Nov 29 before next start', () => {
+    const shifts = buildShifts(cfg)
+    const afterEnd = zonedDateTimeToUtc('2026-11-29', '10:00', cfg.profile.timezone)
+    expect(activeShift(shifts, afterEnd)).toBeNull()
+  })
+})

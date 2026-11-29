@@ -1,65 +1,43 @@
 # When I work / Когда работаю
 
-[![Live](https://img.shields.io/badge/GitHub%20Pages-live-2F9E8B?style=flat-square)](https://krwg.github.io/when-i-work/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+[![Live](https://img.shields.io/badge/GitHub%20Pages-live-0A7F6C?style=flat-square)](https://krwg.github.io/when-i-work/)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-lightgrey.svg?style=flat-square)](./LICENSE)
 
-Public shift calendar for **アイダ ミール**.
+Personal shift calendar for **アイダ ミール** — not a public template.
 
 **Live:** https://krwg.github.io/when-i-work/
 
-Avatar is loaded automatically from GitHub (`profile.github` → `https://github.com/<login>.png`).
+## Guest view
 
-## Features
-
-- **Working / Off duty** with millisecond countdown
-- Month / week / day views
-- EN / RU (auto language) · light / dark / system theme
-- Overnight 2/2 logic (calendar day = shift **start**; morning can still be on shift)
-- Keyboard: `T` today · `←` `→` navigate · `1` `2` `3` views
-- React + TypeScript + Vite · GitHub Pages via Actions
+- Working / Off duty with millisecond countdown
+- Month / week / day
+- EN / RU · light / dark / system
+- Shareable links: `?lang=ru&date=2026-12-01`
+- Timezone label: `GMT+3 (Europe/Moscow)`
 
 ## Schedule
 
-Stable **2/2**, **21:00 → 09:00** (GMT+3 / Europe/Moscow).
+Stable **2/2**, **21:00 → 09:00** overnight. Calendar day = shift **start**; morning may still be on shift.
 
-Config: [`src/data/schedule.json`](./src/data/schedule.json) (mirror in `data/` for convenience).
-
-```json
-{
-  "profile": { "github": "krwg", "name": "アイダ ミール" },
-  "pattern": {
-    "anchorDate": "2026-12-01",
-    "workDays": 2,
-    "offDays": 2,
-    "start": "21:00",
-    "end": "09:00",
-    "from": "2026-11-01",
-    "until": "2027-12-01"
-  }
-}
-```
+Config: [`src/data/schedule.json`](./src/data/schedule.json)
 
 ## Develop
 
 ```bash
 npm install
 npm run dev
+npm test
 npm run build
-npm run preview
 ```
+
+Local Windows note: WDAC may block Vite/Rollup native binaries. **Production build runs in CI** (GitHub Actions). Use `npm run dev` if the local bundler is blocked, or build on CI only.
 
 `vite.config.ts` sets `base: '/when-i-work/'` for project Pages.
 
-## Deploy
+## Rights
 
-Push to `main` → workflow **Deploy GitHub Pages** builds `dist` and publishes.
+All rights reserved — see [LICENSE](./LICENSE). Viewing the public schedule is fine; copying this project as a starter/template is not.
 
-Repo Settings → Pages → Source: **GitHub Actions**.
+## Release
 
-## Privacy
-
-Public page only. No phones, addresses, or employer secrets in JSON.
-
-## License
-
-MIT — [LICENSE](./LICENSE).
+See [CHANGELOG.md](./CHANGELOG.md). Tags use bracket form, e.g. `[1.0.0]`.

@@ -6,62 +6,50 @@ import { MonthView } from './components/MonthView'
 import { StatusCard } from './components/StatusCard'
 import { Toolbar } from './components/Toolbar'
 import { WeekView } from './components/WeekView'
-import { useNow } from './hooks/useNow'
 import { useTheme } from './hooks/useTheme'
-import { capitalize, detectLang, I18N, MONTHS, MONTHS_GEN, type I18nKey } from './lib/i18n'
+import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
+import { detectLang, I18N, type I18nKey } from './lib/i18n'
 import { githubProfileUrl } from './lib/github'
-import {
-  buildShifts,
-  computeStatus,
-  indexStarts,
-  nextShift,
-  todayInZone,
-} from './lib/schedule'
+import { buildShifts, indexStarts, todayInZone } from './lib/schedule'
 import { addDays, parseYmd, weekDates } from './lib/time'
+import { readUrlState, writeUrlState } from './lib/urlState'
 import type { Lang, ScheduleFile, ViewMode } from './lib/types'
 
 const cfg = scheduleJson as ScheduleFile
 
 export default function App() {
-  const now = useNow(48)
+  const url0 = readUrlState()
   const { mode: themeMode, cycle: cycleTheme } = useTheme()
-  const [lang, setLang] = useState<Lang>(() => detectLang())
+  const [lang, setLang] = useState<Lang>(() => url0.lang ?? detectLang())
   const [view, setView] = useState<ViewMode>('month')
-  const [selected, setSelected] = useState(() => todayInZone(cfg))
+  const [selected, setSelected] = useState(() => url0.date ?? todayInZone(cfg))
   const [copied, setCopied] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [online, setOnline] = useState(() => navigator.onLine)
+  const [tick, setTick] = useState(0)
 
   const t = useCallback((key: I18nKey) => I18N[lang][key], [lang])
 
   const shifts = useMemo(() => buildShifts(cfg), [])
   const starts = useMemo(() => indexStarts(shifts), [shifts])
-  const today = todayInZone(cfg, now)
+  const today = todayInZone(cfg)
   const cursor = parseYmd(selected)
 
   const formatDay = useCallback(
-    (ymd: string) => {
-      const { y, m, d } = parseYmd(ymd)
-      const nowY = parseYmd(today).y
-      if (lang === 'ru') {
-        const base = `${d} ${MONTHS_GEN.ru[m - 1]}`
-        return y === nowY ? base : `${base} ${y}`
-      }
-      const base = `${MONTHS_GEN.en[m - 1]} ${d}`
-      return y === nowY ? base : `${base}, ${y}`
-    },
-    [lang, today],
+    (ymd: string) => formatDayLabel(ymd, lang, cfg.profile.timezone),
+    [lang],
   )
 
-  const status = useMemo(
-    () =>
-      computeStatus(shifts, now, formatDay, {
-        untilEnd: t('untilEnd'),
-        untilNext: t('untilNext'),
-        noShift: t('noShift'),
-      }),
-    [shifts, now, formatDay, t],
-  )
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
 
-  const upcoming = useMemo(() => shifts.filter((s) => s.startMs > now).slice(0, 4), [shifts, now])
+  const rangeNote = useMemo(() => {
+    if (selected < cfg.pattern.from) return t('beforeRange')
+    if (selected >= cfg.pattern.until) return t('afterRange')
+    return null
+  }, [selected, t])
 
   const goToday = useCallback(() => {
     setSelected(todayInZone(cfg))
@@ -94,11 +82,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang
     localStorage.setItem('kogda.lang', lang)
-    const headline = typeof cfg.profile.headline === 'string' ? cfg.profile.headline : cfg.profile.headline[lang]
-    document.title = `${status.state === 'on' ? t('working') : t('notWorking')} · ${cfg.profile.name}`
-    const meta = document.querySelector('meta[name="description"]')
-    if (meta) meta.setAttribute('content', `${headline} — ${cfg.profile.name}`)
-  }, [lang, status.state, t])
+    writeUrlState({ lang, date: selected })
+    const headline =
+      typeof cfg.profile.headline === 'string' ? cfg.profile.headline : cfg.profile.headline[lang]
+    document.title = `${headline} · ${cfg.profile.name}`
+  }, [lang, selected])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -114,21 +102,30 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [goToday, shift])
 
-  function viewTitle() {
-    if (view === 'month') {
-      return `${capitalize(MONTHS[lang][cursor.m - 1])} ${cursor.y}`
+  useEffect(() => {
+    const on = () => setOnline(true)
+    const off = () => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
     }
+  }, [])
+
+  function viewTitle() {
+    if (view === 'month') return formatMonthTitle(cursor.y, cursor.m, lang)
     if (view === 'week') {
       const days = weekDates(selected, cfg.settings.weekStartsOn)
       return `${t('weekOf')} ${formatDay(days[0])} – ${formatDay(days[6])}`
     }
-    if (lang === 'ru') return `${cursor.d} ${MONTHS_GEN.ru[cursor.m - 1]} ${cursor.y}`
-    return `${MONTHS.en[cursor.m - 1]} ${cursor.d}, ${cursor.y}`
+    return formatDayHeading(selected, lang)
   }
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(window.location.href)
+      const href = writeUrlState({ lang, date: selected })
+      await navigator.clipboard.writeText(href)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
     } catch {
@@ -136,14 +133,30 @@ export default function App() {
     }
   }
 
+  function setLangAndUrl(next: Lang) {
+    setLang(next)
+  }
+
   const headline =
     typeof cfg.profile.headline === 'string' ? cfg.profile.headline : cfg.profile.headline[lang]
 
-  const next = nextShift(shifts, now)
+  const upcoming = useMemo(() => {
+    const now = Date.now()
+    return shifts.filter((s) => s.startMs > now).slice(0, 4)
+  }, [shifts, tick])
 
   return (
-    <div className="app">
-      <aside className="sidebar">
+    <div className={`app${menuOpen ? ' menu-open' : ''}`}>
+      <button
+        type="button"
+        className="menu-toggle"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((v) => !v)}
+      >
+        {t('menu')}
+      </button>
+
+      <aside className="sidebar" id="sidebar">
         <div className="brand">
           <Avatar
             login={cfg.profile.github}
@@ -154,13 +167,31 @@ export default function App() {
           <div className="brand-text">
             <p className="brand-kicker">{headline}</p>
             <h1 className="brand-name">{cfg.profile.name}</h1>
-            <a className="brand-handle" href={githubProfileUrl(cfg.profile.github)} target="_blank" rel="noreferrer">
+            <a
+              className="brand-handle"
+              href={githubProfileUrl(cfg.profile.github)}
+              target="_blank"
+              rel="noreferrer"
+            >
               @{cfg.profile.github}
             </a>
           </div>
         </div>
 
-        <StatusCard status={status} nowLabel={t('now')} title={t(status.titleKey)} />
+        <div className="status-sticky">
+          <StatusCard
+            shifts={shifts}
+            formatDay={formatDay}
+            labels={{
+              now: t('now'),
+              working: t('working'),
+              notWorking: t('notWorking'),
+              untilEnd: t('untilEnd'),
+              untilNext: t('untilNext'),
+              noShift: t('noShift'),
+            }}
+          />
+        </div>
 
         <section className="side-block">
           <h2 className="side-title">{t('upcoming')}</h2>
@@ -168,7 +199,14 @@ export default function App() {
             {upcoming.length ? (
               upcoming.map((s) => (
                 <li key={s.date + s.start}>
-                  <button type="button" onClick={() => { setSelected(s.date); setView('day') }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected(s.date)
+                      setView('day')
+                      setMenuOpen(false)
+                    }}
+                  >
                     <strong>{formatDay(s.date)}</strong>
                     <span>
                       {s.start}–{s.end}
@@ -177,15 +215,14 @@ export default function App() {
                 </li>
               ))
             ) : (
-              <li>
+              <li className="upcoming-empty">
                 <strong>{t('noShift')}</strong>
-                <span>—</span>
               </li>
             )}
           </ul>
         </section>
 
-        <section className="side-block">
+        <section className="side-block side-secondary">
           <h2 className="side-title">{t('legend')}</h2>
           <ul className="cal-list">
             <li>
@@ -205,11 +242,7 @@ export default function App() {
         </section>
 
         <div className="side-controls">
-          <button
-            type="button"
-            className="chip"
-            onClick={() => setLang((l) => (l === 'ru' ? 'en' : 'ru'))}
-          >
+          <button type="button" className="chip" onClick={() => setLangAndUrl(lang === 'ru' ? 'en' : 'ru')}>
             {lang.toUpperCase()}
           </button>
           <button type="button" className="chip" onClick={cycleTheme}>
@@ -222,14 +255,20 @@ export default function App() {
 
         <p className="tz-note">
           {cfg.profile.timezoneLabel}
-          {next && status.state === 'off' ? (
+          <br />
+          <span className="privacy">{t('privacy')}</span>
+          {!online ? (
             <>
               <br />
-              {t('untilNext')}: {formatDay(next.date)} {next.start}
+              {t('offline')}
             </>
           ) : null}
         </p>
       </aside>
+
+      {menuOpen ? (
+        <button type="button" className="scrim" aria-label="Close" onClick={() => setMenuOpen(false)} />
+      ) : null}
 
       <main className="main">
         <Toolbar
@@ -246,6 +285,8 @@ export default function App() {
             today: t('today'),
           }}
         />
+
+        {rangeNote ? <p className="range-banner">{rangeNote}</p> : null}
 
         <div className="view-root" key={`${view}-${selected.slice(0, 7)}`}>
           {view === 'month' ? (
@@ -287,7 +328,6 @@ export default function App() {
               lang={lang}
               cfg={cfg}
               starts={starts}
-              nowMs={now}
               labels={{
                 off: t('off'),
                 continuesFrom: t('continuesFrom'),

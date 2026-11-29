@@ -1,4 +1,4 @@
-import { DOW } from '../lib/i18n'
+import { dowLabels } from '../lib/format'
 import type { Lang } from '../lib/types'
 import { addDays, monthMatrix, parseYmd } from '../lib/time'
 import type { Shift } from '../lib/types'
@@ -25,7 +25,7 @@ export function MonthView({
   onSelect: (ymd: string) => void
 }) {
   const days = monthMatrix(year, month, weekStartsOn)
-  const labels = DOW[lang]
+  const labels = dowLabels(lang)
 
   return (
     <div className="month-wrap">
@@ -49,7 +49,7 @@ export function MonthView({
           ]
             .filter(Boolean)
             .join(' ')
-          const meta = work ? `${pattern.start}–${pattern.end}` : spill ? `00:00–${pattern.end}` : ''
+          const meta = work ? `${pattern.start}–${pattern.end}` : spill ? `–${pattern.end}` : ''
           return (
             <button
               key={ymd}

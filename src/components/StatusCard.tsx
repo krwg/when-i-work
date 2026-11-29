@@ -1,24 +1,42 @@
-import { formatMs } from '../lib/schedule'
-import type { StatusSnapshot } from '../lib/types'
+import { memo } from 'react'
+import { useNow } from '../hooks/useNow'
+import { computeStatus, formatMs } from '../lib/schedule'
+import type { Shift } from '../lib/types'
 
-export function StatusCard({
-  status,
-  nowLabel,
-  title,
-}: {
-  status: StatusSnapshot
-  nowLabel: string
-  title: string
-}) {
+type Props = {
+  shifts: Shift[]
+  formatDay: (ymd: string) => string
+  labels: {
+    now: string
+    working: string
+    notWorking: string
+    untilEnd: string
+    untilNext: string
+    noShift: string
+  }
+}
+
+/** Owns the high-frequency clock so the calendar grid does not re-render every tick. */
+export const StatusCard = memo(function StatusCard({ shifts, formatDay, labels }: Props) {
+  const now = useNow(48)
+  const status = computeStatus(shifts, now, formatDay, {
+    untilEnd: labels.untilEnd,
+    untilNext: labels.untilNext,
+    noShift: labels.noShift,
+  })
+  const title = status.titleKey === 'working' ? labels.working : labels.notWorking
+
   return (
-    <section className={`status-card state-${status.state}`} aria-live="polite">
-      <p className="status-label">{nowLabel}</p>
+    <section
+      className={`status-card state-${status.state}`}
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <p className="status-label">{labels.now}</p>
       <p className="status-title">{title}</p>
-      <p className="status-timer" aria-label={formatMs(status.remainMs)}>
-        {formatMs(status.remainMs)}
-      </p>
+      <p className="status-timer">{formatMs(status.remainMs)}</p>
       <p className="status-sub">{status.sub}</p>
-      {status.state === 'on' ? <span className="status-pulse" aria-hidden /> : null}
+      {status.state === 'on' ? <span className="status-dot" aria-hidden /> : null}
     </section>
   )
-}
+})

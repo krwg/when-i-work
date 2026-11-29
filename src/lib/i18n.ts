@@ -27,8 +27,12 @@ export const I18N = {
     onLine: 'На линии',
     copyLink: 'Ссылка',
     copied: 'Скопировано',
-    openGithub: 'GitHub',
     tip: 'Зелёный день = старт смены в 21:00. Утро до 09:00 — та же смена.',
+    privacy: 'Публичный график · без личных данных',
+    beforeRange: 'До начала опубликованного периода',
+    afterRange: 'После опубликованного периода',
+    offline: 'Оффлайн · показан последний известный график',
+    menu: 'Меню',
   },
   en: {
     headline: 'When I work',
@@ -56,34 +60,21 @@ export const I18N = {
     onLine: 'On shift',
     copyLink: 'Copy link',
     copied: 'Copied',
-    openGithub: 'GitHub',
     tip: 'Teal day = shift starts at 21:00. Morning until 09:00 is the same shift.',
+    privacy: 'Public schedule · no personal data',
+    beforeRange: 'Before the published range',
+    afterRange: 'After the published range',
+    offline: 'Offline · showing last known schedule',
+    menu: 'Menu',
   },
 } as const
 
 export type I18nKey = keyof typeof I18N.en
 
-export const MONTHS: Record<Lang, string[]> = {
-  ru: ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],
-  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-}
-
-export const MONTHS_GEN: Record<Lang, string[]> = {
-  ru: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
-  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-}
-
-export const DOW: Record<Lang, string[]> = {
-  ru: ['пн','вт','ср','чт','пт','сб','вс'],
-  en: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
-}
-
 export function detectLang(): Lang {
   const saved = localStorage.getItem('kogda.lang')
   if (saved === 'ru' || saved === 'en') return saved
+  const fromUrl = new URLSearchParams(window.location.search).get('lang')
+  if (fromUrl === 'ru' || fromUrl === 'en') return fromUrl
   return (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en'
-}
-
-export function capitalize(s: string) {
-  return s ? s[0].toUpperCase() + s.slice(1) : s
 }

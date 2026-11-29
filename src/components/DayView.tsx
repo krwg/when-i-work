@@ -1,4 +1,5 @@
-import { DOW } from '../lib/i18n'
+import { dowLabels } from '../lib/format'
+import { useNow } from '../hooks/useNow'
 import type { Lang, ScheduleFile, Shift } from '../lib/types'
 import { addDays, dowMon0, hmToRatio, pad, parseYmd, wallParts } from '../lib/time'
 
@@ -7,14 +8,12 @@ export function DayView({
   lang,
   cfg,
   starts,
-  nowMs,
   labels,
 }: {
   ymd: string
   lang: Lang
   cfg: ScheduleFile
   starts: Map<string, Shift>
-  nowMs: number
   labels: {
     off: string
     continuesFrom: string
@@ -22,7 +21,8 @@ export function DayView({
     onLine: string
   }
 }) {
-  const { y, m, d } = parseYmd(ymd)
+  const nowMs = useNow(1000)
+  const { d } = parseYmd(ymd)
   const work = starts.has(ymd)
   const spill = !work && starts.has(addDays(ymd, -1))
   const blocks: { from: string; to: string }[] = []
@@ -45,7 +45,7 @@ export function DayView({
   return (
     <div className="day-panel">
       <div className={`day-summary${work ? ' is-work' : ''}`}>
-        <span className="dow">{DOW[lang][dowMon0(ymd)]}</span>
+        <span className="dow">{dowLabels(lang)[dowMon0(ymd)]}</span>
         <span className="date">{d}</span>
         <span className="meta">{meta}</span>
       </div>
@@ -78,8 +78,6 @@ export function DayView({
           ))}
         </div>
       </section>
-      {/* silence unused y/m lint by referencing year in aria */}
-      <span className="sr-only">{`${y}-${m}-${d}`}</span>
     </div>
   )
 }

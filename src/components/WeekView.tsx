@@ -1,4 +1,4 @@
-import { DOW } from '../lib/i18n'
+import { dowLabels } from '../lib/format'
 import type { Lang, Shift } from '../lib/types'
 import { addDays, dowMon0, parseYmd, weekDates } from '../lib/time'
 
@@ -26,6 +26,7 @@ export function WeekView({
   onSelect: (ymd: string) => void
 }) {
   const days = weekDates(anchor, weekStartsOn)
+  const labels = dowLabels(lang)
   return (
     <div className="week-grid">
       {days.map((ymd) => {
@@ -45,7 +46,7 @@ export function WeekView({
             onClick={() => onSelect(ymd)}
           >
             <span className="dow">
-              {DOW[lang][dowMon0(ymd)]}
+              {labels[dowMon0(ymd)]}
               {ymd === today ? ` · ${todayLabel}` : ''}
             </span>
             <span className="date">{d}</span>
