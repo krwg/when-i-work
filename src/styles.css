@@ -627,7 +627,7 @@ html[data-theme='light'] .ambient-autumn .flake {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: 0;
 }
 
 .upcoming-list li {
@@ -637,87 +637,137 @@ html[data-theme='light'] .ambient-autumn .flake {
   border: 0;
 }
 
-.upcoming-card {
+.upcoming-timeline {
+  position: relative;
+}
+
+.upcoming-node {
   display: grid;
-  grid-template-columns: 4px minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 12px;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
   width: 100%;
-  min-height: 58px;
-  padding: 0 10px 0 0;
-  border-radius: 14px;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--work) 10%, transparent), transparent 42%),
-    color-mix(in srgb, var(--surface) 88%, var(--bg));
-  border: 1px solid var(--line);
+  padding: 8px 4px 14px 0;
+  border: 0;
+  background: transparent;
   text-align: left;
-  overflow: hidden;
-  transition: border-color var(--motion) ease, background var(--motion) ease;
+  border-radius: 10px;
 }
 
-.upcoming-card.is-next {
-  border-color: color-mix(in srgb, var(--work) 42%, var(--line));
+.upcoming-node:hover {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
-.upcoming-card.is-selected {
+.upcoming-node.is-selected {
   outline: 2px solid var(--blue);
   outline-offset: -2px;
 }
 
-.upcoming-card:hover {
-  border-color: color-mix(in srgb, var(--work) 55%, var(--line));
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--work) 16%, transparent), transparent 48%),
-    var(--surface);
+.upcoming-track {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  width: 18px;
+  min-height: 100%;
+  padding-top: 7px;
 }
 
-.upcoming-rail {
-  background: linear-gradient(180deg, var(--work), color-mix(in srgb, var(--work) 35%, transparent));
+.upcoming-track::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  bottom: -14px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--line-strong) 80%, transparent);
+}
+
+.upcoming-timeline > li:last-child .upcoming-track::before {
+  display: none;
+}
+
+.upcoming-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid color-mix(in srgb, var(--text-tertiary) 70%, var(--line));
+  box-shadow: 0 0 0 3px var(--sidebar);
 }
 
 .upcoming-copy {
   display: grid;
-  align-content: center;
+  align-content: start;
   gap: 2px;
   min-width: 0;
-  padding: 10px 0;
+  padding-top: 1px;
 }
 
 .upcoming-dow {
   color: var(--text-tertiary);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 650;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .upcoming-time {
-  align-self: center;
-  padding: 6px 8px;
-  border-radius: 999px;
-  background: var(--work-soft);
-  color: var(--work);
-  font-size: 11px;
-  font-weight: 700;
+  align-self: start;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.upcoming-node strong {
+  color: var(--text-secondary);
+  font-size: var(--fs-13);
+  font-weight: 550;
+}
+
+.upcoming-node.is-next strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.upcoming-node.is-next .upcoming-dow {
+  color: var(--work);
+  font-weight: 750;
+}
+
+.upcoming-node.is-next .upcoming-time {
+  color: var(--work);
+  font-weight: 700;
+}
+
+.upcoming-node.is-next .upcoming-dot {
+  width: 11px;
+  height: 11px;
+  border-color: var(--work);
+  background: var(--work);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--work) 18%, var(--sidebar));
+}
+
+.upcoming-timeline > li.is-later {
+  opacity: 0.72;
+}
+
+.upcoming-timeline > li.is-later:hover {
+  opacity: 1;
 }
 
 .upcoming-empty {
   padding: 10px 12px;
   color: var(--text-secondary);
   font-size: var(--fs-13);
-}
-
-.upcoming-list strong {
-  font-size: var(--fs-13);
-  font-weight: 650;
-}
-
-.upcoming-list span {
-  color: var(--text-secondary);
-  font-size: var(--fs-11);
 }
 
 .cal-list li {
@@ -749,29 +799,34 @@ html[data-theme='light'] .ambient-autumn .flake {
 
 .settings-menu {
   position: relative;
+  width: fit-content;
 }
 
 .settings-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 36px;
-  padding: 0 14px;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: var(--fs-13);
-  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.settings-trigger:hover,
+.settings-menu.is-open .settings-trigger {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 70%, var(--bg-muted));
 }
 
 .settings-panel {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: calc(100% + 8px);
   z-index: 40;
+  width: min(260px, calc(100vw - 48px));
   display: grid;
   gap: 2px;
   padding: 6px;

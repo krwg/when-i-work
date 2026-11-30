@@ -261,20 +261,22 @@ export default function App() {
           <>
             <section className="side-block">
               <h2 className="side-title">{t('upcoming')}</h2>
-              <ul className="upcoming-list">
+              <ul className="upcoming-list upcoming-timeline">
                 {upcoming.length ? (
                   upcoming.map((s, i) => (
-                    <li key={s.date + s.start}>
+                    <li key={s.date + s.start} className={i === 0 ? 'is-next' : 'is-later'}>
                       <button
                         type="button"
-                        className={`upcoming-card pressable${s.date === selected ? ' is-selected' : ''}${i === 0 ? ' is-next' : ''}`}
+                        className={`upcoming-node pressable${s.date === selected ? ' is-selected' : ''}${i === 0 ? ' is-next' : ''}`}
                         onClick={() => {
                           setSelected(s.date)
                           setView('day')
                           setMenuOpen(false)
                         }}
                       >
-                        <span className="upcoming-rail" aria-hidden />
+                        <span className="upcoming-track" aria-hidden>
+                          <span className="upcoming-dot" />
+                        </span>
                         <span className="upcoming-copy">
                           <span className="upcoming-dow">{dowLabels(lang)[dowMon0(s.date)]}</span>
                           <strong>{formatDay(s.date)}</strong>

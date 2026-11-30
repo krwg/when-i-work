@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Status clock pauses while the tab is hidden; month cells use content-visibility
-- Off-duty title: “Не работаю, до начала смены”; upcoming shifts as rail cards
+- Off-duty title: “Не работаю, до начала смены”
+- Upcoming as a timeline (next shift bold, later quieter); settings as a gear icon
 - Playwright: Nov/Dec 2027 override months (text asserts + screenshots; e2e fails CI on drift)
 - status.json public API v1 (`version`, `current`/`next`, schema + docs); generator respects timeOverrides
 - Schedule validation: JSON Schema + `npm run validate:schedule` in CI (2/2 override coherence, synced JSON copies)

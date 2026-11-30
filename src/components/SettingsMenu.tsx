@@ -1,6 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import type { HourMode, Lang, SeasonMode, ThemeMode } from '../lib/types'
 
+function GearIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M19.4 13.1a7.7 7.7 0 0 0 .05-2.2l2.05-1.6-1.9-3.3-2.45.7a7.9 7.9 0 0 0-1.9-1.1L14.8 2h-5.6l-.45 2.6a7.9 7.9 0 0 0-1.9 1.1l-2.45-.7-1.9 3.3 2.05 1.6a7.7 7.7 0 0 0 0 2.2L2.5 14.7l1.9 3.3 2.45-.7c.58.45 1.22.82 1.9 1.1L9.2 22h5.6l.45-2.6c.68-.28 1.32-.65 1.9-1.1l2.45.7 1.9-3.3-2.1-1.6Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function SettingsMenu({
   lang,
   themeMode,
@@ -98,10 +116,11 @@ export function SettingsMenu({
         className="settings-trigger pressable"
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={labels.settings}
+        title={labels.settings}
         onClick={() => setOpen((v) => !v)}
       >
-        {labels.settings}
-        <span aria-hidden>▾</span>
+        <GearIcon />
       </button>
       {open ? (
         <div className="settings-panel" role="menu">
