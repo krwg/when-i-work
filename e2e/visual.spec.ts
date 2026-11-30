@@ -15,6 +15,8 @@ async function prepareCalendar(page: Page, opts: { hours: 'h12' | 'h24'; date: s
 
 test.describe('visual snapshots', () => {
   test('status card', async ({ page }) => {
+    // Freeze noon on an off day so the countdown and title stay pixel-stable in CI.
+    await page.clock.install({ time: new Date('2026-11-30T12:00:00+03:00') })
     await page.addInitScript(() => {
       localStorage.setItem('kogda.season', 'off')
       localStorage.setItem('kogda.hours', 'h24')
@@ -22,6 +24,7 @@ test.describe('visual snapshots', () => {
     await page.goto('/?lang=en&date=2026-12-01')
     const card = page.locator('.status-card')
     await expect(card).toBeVisible()
+    await expect(card).toContainText('Off duty, until the shift starts')
     await expect(card).toHaveScreenshot('status-card.png', {
       animations: 'disabled',
       maxDiffPixelRatio: 0.02,
