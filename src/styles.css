@@ -542,6 +542,12 @@ html[data-theme='light'] .ambient-autumn .flake {
   line-height: 1.05;
 }
 
+.status-card.state-off .status-title {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
 .status-timer {
   margin: 10px 0 0;
   font-family: var(--mono);
@@ -631,21 +637,71 @@ html[data-theme='light'] .ambient-autumn .flake {
   border: 0;
 }
 
-.upcoming-list li button {
+.upcoming-card {
   display: grid;
-  gap: 2px;
+  grid-template-columns: 4px minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: transparent;
+  min-height: 58px;
+  padding: 0 10px 0 0;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--work) 10%, transparent), transparent 42%),
+    color-mix(in srgb, var(--surface) 88%, var(--bg));
   border: 1px solid var(--line);
   text-align: left;
-  transition: background var(--motion) ease, border-color var(--motion) ease;
+  overflow: hidden;
+  transition: border-color var(--motion) ease, background var(--motion) ease;
 }
 
-.upcoming-list li button:hover {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  border-color: var(--line-strong);
+.upcoming-card.is-next {
+  border-color: color-mix(in srgb, var(--work) 42%, var(--line));
+}
+
+.upcoming-card.is-selected {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.upcoming-card:hover {
+  border-color: color-mix(in srgb, var(--work) 55%, var(--line));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--work) 16%, transparent), transparent 48%),
+    var(--surface);
+}
+
+.upcoming-rail {
+  background: linear-gradient(180deg, var(--work), color-mix(in srgb, var(--work) 35%, transparent));
+}
+
+.upcoming-copy {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.upcoming-dow {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.upcoming-time {
+  align-self: center;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--work-soft);
+  color: var(--work);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .upcoming-empty {
@@ -943,6 +999,8 @@ html[data-theme='light'] .ambient-autumn .flake {
   border-bottom: 1px solid var(--line);
   background: var(--bg);
   transition: filter var(--motion) ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110px;
 }
 
 .day-cell:hover { filter: brightness(0.98); }

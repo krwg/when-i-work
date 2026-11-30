@@ -14,6 +14,7 @@ type Props = {
     now: string
     working: string
     notWorking: string
+    notWorkingUntil: string
     untilEndHint: string
     untilNextHint: string
     noShift: string
@@ -34,7 +35,12 @@ export const StatusCard = memo(function StatusCard({ shifts, formatDay, formatTi
     },
     formatTime,
   )
-  const title = status.titleKey === 'working' ? labels.working : labels.notWorking
+  const title =
+    status.titleKey === 'working'
+      ? labels.working
+      : status.remainMs > 0
+        ? labels.notWorkingUntil
+        : labels.notWorking
   const pct = status.progress == null ? 0 : Math.max(0.04, Math.min(1, status.progress))
   const seasonClass = season ? ` is-season is-${season}` : ''
 

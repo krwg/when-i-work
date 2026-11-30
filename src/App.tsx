@@ -13,13 +13,13 @@ import { WeekView } from './components/WeekView'
 import { useHourFormat } from './hooks/useHourFormat'
 import { useSeason } from './hooks/useSeason'
 import { useTheme } from './hooks/useTheme'
-import { formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
+import { dowLabels, formatDayHeading, formatDayLabel, formatMonthTitle } from './lib/format'
 import { useIsMobileLayout } from './hooks/useMediaQuery'
 import { formatHm, formatHmRange, shouldCompactHours } from './lib/hours'
 import { detectLang, I18N, type I18nKey } from './lib/i18n'
 import { githubProfileUrl } from './lib/github'
 import { buildShifts, effectiveUntil, indexStarts, shiftsToIcs, todayInZone } from './lib/schedule'
-import { addDays, parseYmd, weekDates } from './lib/time'
+import { addDays, dowMon0, parseYmd, weekDates } from './lib/time'
 import { isEmbedMode, readUrlState, writeUrlState } from './lib/urlState'
 import type { Lang, ScheduleFile, ViewMode } from './lib/types'
 
@@ -248,6 +248,7 @@ export default function App() {
               now: t('now'),
               working: t('working'),
               notWorking: t('notWorking'),
+              notWorkingUntil: t('notWorkingUntil'),
               untilEndHint: t('untilEndHint'),
               untilNextHint: t('untilNextHint'),
               noShift: t('noShift'),
@@ -262,19 +263,25 @@ export default function App() {
               <h2 className="side-title">{t('upcoming')}</h2>
               <ul className="upcoming-list">
                 {upcoming.length ? (
-                  upcoming.map((s) => (
+                  upcoming.map((s, i) => (
                     <li key={s.date + s.start}>
                       <button
                         type="button"
-                        className="pressable"
+                        className={`upcoming-card pressable${s.date === selected ? ' is-selected' : ''}${i === 0 ? ' is-next' : ''}`}
                         onClick={() => {
                           setSelected(s.date)
                           setView('day')
                           setMenuOpen(false)
                         }}
                       >
-                        <strong>{formatDay(s.date)}</strong>
-                        <span>{formatHmRange(s.start, s.end, hourMode, lang, { compact: hourCompact })}</span>
+                        <span className="upcoming-rail" aria-hidden />
+                        <span className="upcoming-copy">
+                          <span className="upcoming-dow">{dowLabels(lang)[dowMon0(s.date)]}</span>
+                          <strong>{formatDay(s.date)}</strong>
+                        </span>
+                        <span className="upcoming-time">
+                          {formatHmRange(s.start, s.end, hourMode, lang, { compact: hourCompact })}
+                        </span>
                       </button>
                     </li>
                   ))
