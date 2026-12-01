@@ -31,7 +31,7 @@ Friends, family and colleagues open a link instead of asking.
 - **Three views** — month, week, day. Month marks work days with a teal pill under the date (not a full-cell wash).
 - **Bilingual** — English and Russian
 - **Themes** — light, dark, or follow the system; matching light/dark favicons
-- **Seasons** — Auto (Moscow calendar) or Spring / Summer / Autumn / Winter / Off; light accents + marks (not four full themes)
+- **Winter** — Auto (Nov–Feb, Moscow), Winter, or Off
 - **Micro-holidays** — a couple of calendar dates with character (Jan 1 tree, Dec 31 spark); registry in [`src/lib/holidays.ts`](./src/lib/holidays.ts)
 - **Shareable links** — any state is a URL, e.g. `?lang=ru&date=2026-12-01`
 - **Embed** — `?embed=1` for a compact status card (Notion / README iframes)

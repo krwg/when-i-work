@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Season menu is Auto / Winter / Off only
 - Status clock pauses while the tab is hidden; month cells use content-visibility
 - Off-duty title: “Не работаю, до начала смены”
 - Upcoming as a timeline (next shift bold, later quieter); settings as a gear icon

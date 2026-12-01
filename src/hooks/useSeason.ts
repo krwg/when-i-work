@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
-  calendarSeason,
   isSeasonMode,
+  isWinterMonth,
   monthInZone,
   nextSeasonMode,
   resolveSeason,
@@ -9,10 +9,9 @@ import {
 } from '../lib/season'
 
 export type { ActiveSeason, SeasonMode } from '../lib/season'
-export { calendarSeason } from '../lib/season'
 
-export function isWinterMonth(nowMs = Date.now(), timeZone = 'Europe/Moscow') {
-  return calendarSeason(monthInZone(nowMs, timeZone)) === 'winter'
+export function isWinterNow(nowMs = Date.now(), timeZone = 'Europe/Moscow') {
+  return isWinterMonth(monthInZone(nowMs, timeZone))
 }
 
 function detect(): SeasonMode {

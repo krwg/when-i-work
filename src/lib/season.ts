@@ -1,16 +1,13 @@
-/** Active calendar season (null when season effects are off). */
-export type ActiveSeason = 'spring' | 'summer' | 'autumn' | 'winter'
+/** Winter effects, or none. */
+export type ActiveSeason = 'winter'
 
-export type SeasonMode = 'auto' | ActiveSeason | 'off'
+export type SeasonMode = 'auto' | 'winter' | 'off'
 
-const MODES: SeasonMode[] = ['auto', 'winter', 'spring', 'summer', 'autumn', 'off']
+const MODES: SeasonMode[] = ['auto', 'winter', 'off']
 
-/** Moscow-leaning seasons: winter starts in November. */
-export function calendarSeason(month: number): ActiveSeason {
-  if (month === 11 || month === 12 || month === 1 || month === 2) return 'winter'
-  if (month >= 3 && month <= 5) return 'spring'
-  if (month >= 6 && month <= 8) return 'summer'
-  return 'autumn'
+/** Nov–Feb in Moscow counts as winter. Other months stay plain. */
+export function isWinterMonth(month: number) {
+  return month === 11 || month === 12 || month === 1 || month === 2
 }
 
 export function monthInZone(nowMs = Date.now(), timeZone = 'Europe/Moscow') {
@@ -21,12 +18,12 @@ export function monthInZone(nowMs = Date.now(), timeZone = 'Europe/Moscow') {
 
 export function resolveSeason(mode: SeasonMode, nowMs = Date.now(), timeZone = 'Europe/Moscow'): ActiveSeason | null {
   if (mode === 'off') return null
-  if (mode === 'auto') return calendarSeason(monthInZone(nowMs, timeZone))
-  return mode
+  if (mode === 'winter') return 'winter'
+  return isWinterMonth(monthInZone(nowMs, timeZone)) ? 'winter' : null
 }
 
 export function isSeasonMode(value: string | null): value is SeasonMode {
-  return value != null && (MODES as string[]).includes(value)
+  return value === 'auto' || value === 'winter' || value === 'off'
 }
 
 export function nextSeasonMode(mode: SeasonMode): SeasonMode {

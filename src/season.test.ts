@@ -1,21 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { calendarSeason, nextSeasonMode, resolveSeason } from './lib/season'
+import { isWinterMonth, nextSeasonMode, resolveSeason } from './lib/season'
 
-describe('calendarSeason', () => {
+describe('isWinterMonth', () => {
   it('keeps Nov–Feb as winter', () => {
-    expect(calendarSeason(11)).toBe('winter')
-    expect(calendarSeason(12)).toBe('winter')
-    expect(calendarSeason(1)).toBe('winter')
-    expect(calendarSeason(2)).toBe('winter')
+    expect(isWinterMonth(11)).toBe(true)
+    expect(isWinterMonth(12)).toBe(true)
+    expect(isWinterMonth(1)).toBe(true)
+    expect(isWinterMonth(2)).toBe(true)
   })
 
-  it('maps spring / summer / autumn', () => {
-    expect(calendarSeason(3)).toBe('spring')
-    expect(calendarSeason(5)).toBe('spring')
-    expect(calendarSeason(6)).toBe('summer')
-    expect(calendarSeason(8)).toBe('summer')
-    expect(calendarSeason(9)).toBe('autumn')
-    expect(calendarSeason(10)).toBe('autumn')
+  it('leaves the rest of the year plain', () => {
+    expect(isWinterMonth(3)).toBe(false)
+    expect(isWinterMonth(6)).toBe(false)
+    expect(isWinterMonth(9)).toBe(false)
+    expect(isWinterMonth(10)).toBe(false)
   })
 })
 
@@ -24,18 +22,20 @@ describe('resolveSeason', () => {
     expect(resolveSeason('off')).toBeNull()
   })
 
-  it('honours an explicit pick', () => {
-    expect(resolveSeason('summer')).toBe('summer')
+  it('honours an explicit winter pick', () => {
+    expect(resolveSeason('winter')).toBe('winter')
+  })
+
+  it('auto is winter only in Nov–Feb', () => {
+    expect(resolveSeason('auto', Date.parse('2026-12-15T12:00:00+03:00'))).toBe('winter')
+    expect(resolveSeason('auto', Date.parse('2026-06-15T12:00:00+03:00'))).toBeNull()
   })
 })
 
 describe('nextSeasonMode', () => {
-  it('cycles Auto → Winter → … → Off → Auto', () => {
+  it('cycles Auto → Winter → Off → Auto', () => {
     expect(nextSeasonMode('auto')).toBe('winter')
-    expect(nextSeasonMode('winter')).toBe('spring')
-    expect(nextSeasonMode('spring')).toBe('summer')
-    expect(nextSeasonMode('summer')).toBe('autumn')
-    expect(nextSeasonMode('autumn')).toBe('off')
+    expect(nextSeasonMode('winter')).toBe('off')
     expect(nextSeasonMode('off')).toBe('auto')
   })
 })

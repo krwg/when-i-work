@@ -50,9 +50,6 @@ export function SettingsMenu({
     themeDark: string
     season: string
     seasonAuto: string
-    seasonSpring: string
-    seasonSummer: string
-    seasonAutumn: string
     seasonWinter: string
     seasonOff: string
     hours: string
@@ -95,17 +92,7 @@ export function SettingsMenu({
   const themeLabel =
     themeMode === 'auto' ? labels.themeAuto : themeMode === 'light' ? labels.themeLight : labels.themeDark
   const seasonLabel =
-    seasonMode === 'auto'
-      ? labels.seasonAuto
-      : seasonMode === 'spring'
-        ? labels.seasonSpring
-        : seasonMode === 'summer'
-          ? labels.seasonSummer
-          : seasonMode === 'autumn'
-            ? labels.seasonAutumn
-            : seasonMode === 'winter'
-              ? labels.seasonWinter
-              : labels.seasonOff
+    seasonMode === 'auto' ? labels.seasonAuto : seasonMode === 'winter' ? labels.seasonWinter : labels.seasonOff
   const hoursLabel =
     hourMode === 'auto' ? labels.hoursAuto : hourMode === 'h12' ? labels.hours12 : labels.hours24
 

@@ -298,26 +298,13 @@ export default function App() {
             <section className="side-block side-secondary">
               <h2 className="side-title">
                 {t('legend')}
-                <Hint
-                  text={
-                    season === 'winter'
-                      ? t('tipWinter')
-                      : season === 'spring'
-                        ? t('tipSpring')
-                        : season === 'summer'
-                          ? t('tipSummer')
-                          : season === 'autumn'
-                            ? t('tipAutumn')
-                            : t('tip')
-                  }
-                  label={t('tipLabel')}
-                />
+                <Hint text={season === 'winter' ? t('tipWinter') : t('tip')} label={t('tipLabel')} />
               </h2>
               <ul className="cal-list">
                 <li>
                   {season ? (
                     <span className="dot snow">
-                      <SeasonMark season={season} size={12} />
+                      <SeasonMark size={12} />
                     </span>
                   ) : (
                     <span className="dot work" />
@@ -327,7 +314,7 @@ export default function App() {
                 <li>
                   {season ? (
                     <span className="dot snow-outline">
-                      <SeasonMark season={season} size={12} variant="outline" />
+                      <SeasonMark size={12} variant="outline" />
                     </span>
                   ) : (
                     <span className="dot spill" />
@@ -358,9 +345,6 @@ export default function App() {
                   themeDark: t('themeDark'),
                   season: t('season'),
                   seasonAuto: t('seasonAuto'),
-                  seasonSpring: t('seasonSpring'),
-                  seasonSummer: t('seasonSummer'),
-                  seasonAutumn: t('seasonAutumn'),
                   seasonWinter: t('seasonWinter'),
                   seasonOff: t('seasonOff'),
                   hours: t('hours'),

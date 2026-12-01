@@ -10,5 +10,5 @@ export function Snowflake({
   size?: number
   variant?: 'solid' | 'outline'
 }) {
-  return <SeasonMark season="winter" size={size} variant={variant} className={className} />
+  return <SeasonMark size={size} variant={variant} className={className} />
 }

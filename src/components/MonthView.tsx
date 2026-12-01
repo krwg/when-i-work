@@ -86,7 +86,7 @@ export function MonthView({
               {work ? (
                 season ? (
                   <span className="work-mark">
-                    <SeasonMark season={season} size={13} variant="solid" />
+                    <SeasonMark size={13} variant="solid" />
                   </span>
                 ) : (
                   <span className="work-pill" aria-hidden />
@@ -94,7 +94,7 @@ export function MonthView({
               ) : null}
               {spillOnly && season ? (
                 <span className="work-mark is-spill-mark">
-                  <SeasonMark season={season} size={11} variant="outline" />
+                  <SeasonMark size={11} variant="outline" />
                 </span>
               ) : null}
               {meta ? <span className="cell-meta">{meta}</span> : null}

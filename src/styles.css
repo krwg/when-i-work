@@ -78,70 +78,6 @@ html[data-theme='light'][data-season='winter'] {
   --work-soft: rgba(42, 143, 173, 0.16);
 }
 
-html[data-season='spring'] {
-  --work: #3d9b6e;
-  --work-deep: #2a7a54;
-  --work-soft: rgba(61, 155, 110, 0.18);
-  --blue: #6bbf8a;
-  --blue-soft: rgba(107, 191, 138, 0.16);
-}
-
-html[data-theme='light'][data-season='spring'] {
-  --bg: #f5faf6;
-  --bg-muted: #e8f2eb;
-  --sidebar: #eef6f0;
-}
-
-html[data-theme='dark'][data-season='spring'] {
-  --work: #6ecf9a;
-  --work-deep: #3d9b6e;
-  --work-soft: rgba(110, 207, 154, 0.2);
-}
-
-html[data-season='summer'] {
-  --work: #d4a017;
-  --work-deep: #b8840f;
-  --work-soft: rgba(212, 160, 23, 0.18);
-  --blue: #e8c547;
-  --blue-soft: rgba(232, 197, 71, 0.16);
-}
-
-html[data-theme='light'][data-season='summer'] {
-  --bg: #fffbf2;
-  --bg-muted: #f5eedc;
-  --sidebar: #faf6ea;
-}
-
-html[data-theme='dark'][data-season='summer'] {
-  --work: #e8c547;
-  --work-deep: #d4a017;
-  --work-soft: rgba(232, 197, 71, 0.2);
-  --bg: #0c0a06;
-  --sidebar: #16120a;
-}
-
-html[data-season='autumn'] {
-  --work: #c45c2a;
-  --work-deep: #9a4520;
-  --work-soft: rgba(196, 92, 42, 0.18);
-  --blue: #e0894f;
-  --blue-soft: rgba(224, 137, 79, 0.16);
-}
-
-html[data-theme='light'][data-season='autumn'] {
-  --bg: #fbf6f1;
-  --bg-muted: #f0e6dc;
-  --sidebar: #f7efe7;
-}
-
-html[data-theme='dark'][data-season='autumn'] {
-  --work: #e0894f;
-  --work-deep: #c45c2a;
-  --work-soft: rgba(224, 137, 79, 0.2);
-  --bg: #0c0806;
-  --sidebar: #16100c;
-}
-
 * { box-sizing: border-box; }
 
 html, body, #root {
@@ -217,14 +153,6 @@ a { color: inherit; }
   animation: snow-fall var(--dur, 12s) linear var(--delay, 0s) infinite;
 }
 
-/* Spring blossoms / summer suns: stay put, soft pulse — no fall */
-.ambient-season.is-float .flake {
-  top: var(--top, 20%);
-  opacity: var(--op, 0.35);
-  animation: season-float var(--dur, 8s) ease-in-out var(--delay, 0s) infinite;
-  transform: rotate(var(--spin, 0deg));
-}
-
 .ambient-season .flake svg,
 .ambient-snow .flake svg {
   display: block;
@@ -236,16 +164,6 @@ html[data-theme='light'] .ambient-season .flake,
 html[data-theme='light'] .ambient-snow .flake {
   color: color-mix(in srgb, var(--work, #2a8fad) 70%, #1a3a4a);
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
-  mix-blend-mode: multiply;
-}
-
-.ambient-spring .flake { color: #e8b4d4; filter: drop-shadow(0 0 2px rgba(200, 120, 160, 0.45)); }
-.ambient-summer .flake { color: #ffe9a8; filter: drop-shadow(0 0 3px rgba(220, 180, 60, 0.5)); }
-.ambient-autumn .flake { color: #e8924a; filter: drop-shadow(0 0 2px rgba(200, 100, 40, 0.45)); }
-
-html[data-theme='light'] .ambient-spring .flake,
-html[data-theme='light'] .ambient-summer .flake,
-html[data-theme='light'] .ambient-autumn .flake {
   mix-blend-mode: multiply;
 }
 
@@ -267,18 +185,6 @@ html[data-theme='light'] .ambient-autumn .flake {
   100% {
     transform: translate3d(calc(var(--drift, 18px) * 1.35), 110vh, 0) rotate(calc(var(--spin, 45deg) * 1.55));
     opacity: 0;
-  }
-}
-
-@keyframes season-float {
-  0%,
-  100% {
-    transform: rotate(var(--spin, 0deg)) scale(1);
-    opacity: var(--op, 0.35);
-  }
-  50% {
-    transform: rotate(var(--spin, 0deg)) scale(1.12);
-    opacity: calc(var(--op, 0.35) * 1.25);
   }
 }
 
@@ -1176,30 +1082,18 @@ html[data-theme='dark'] .holiday-mark.holiday-spark {
   display: block;
 }
 
-html[data-season='winter'] .day-cell.is-work,
-html[data-season='spring'] .day-cell.is-work,
-html[data-season='summer'] .day-cell.is-work,
-html[data-season='autumn'] .day-cell.is-work {
+html[data-season='winter'] .day-cell.is-work {
   background:
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--work) 18%, transparent), transparent 60%),
     color-mix(in srgb, var(--work-soft) 45%, var(--bg));
 }
 
-html[data-season='winter'] .day-cell.is-spill,
-html[data-season='spring'] .day-cell.is-spill,
-html[data-season='summer'] .day-cell.is-spill,
-html[data-season='autumn'] .day-cell.is-spill {
+html[data-season='winter'] .day-cell.is-spill {
   box-shadow: inset 0 3px 0 0 color-mix(in srgb, var(--work) 70%, transparent);
 }
 
 html[data-season='winter'] .week-card.is-work,
-html[data-season='winter'] .day-summary.is-work,
-html[data-season='spring'] .week-card.is-work,
-html[data-season='spring'] .day-summary.is-work,
-html[data-season='summer'] .week-card.is-work,
-html[data-season='summer'] .day-summary.is-work,
-html[data-season='autumn'] .week-card.is-work,
-html[data-season='autumn'] .day-summary.is-work {
+html[data-season='winter'] .day-summary.is-work {
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--work) 55%, #0b2a35), color-mix(in srgb, var(--work-deep) 80%, #061820));
 }
